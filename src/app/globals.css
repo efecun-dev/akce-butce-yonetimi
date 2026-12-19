@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Tailwind sınıfları src klasörünün tamamından toplanır (app, components, lib) */
+@import "tailwindcss" source("../");
 
 /*
  * Akçe tasarım tokenları
