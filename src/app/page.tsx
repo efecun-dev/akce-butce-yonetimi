@@ -1,10 +1,8 @@
-import styles from "./page.module.css";
-
 export default function Home() {
   return (
-    <main className={styles.main}>
-      <h1 className={styles.title}>Akçe</h1>
-      <p className={styles.text}>Gelir ve giderlerini tek yerden takip et. Yakında.</p>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-2 p-6 text-center">
+      <h1 className="text-5xl font-bold tracking-tight">Akçe</h1>
+      <p className="text-[#a0a4aa]">Gelir ve giderlerini tek yerden takip et. Yakında.</p>
     </main>
   );
 }

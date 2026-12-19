@@ -1,12 +1,7 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@import "tailwindcss";
 
-html,
+/* Geçici temel renkler. Tasarım tokenları Aşama 1'de eklenecek. */
 body {
-  margin: 0;
   background: #0f1012;
   color: #f0f1f2;
   font-family:
