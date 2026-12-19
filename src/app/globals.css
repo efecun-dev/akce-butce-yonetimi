@@ -1,6 +1,10 @@
 /* Tailwind sınıfları src klasörünün tamamından toplanır (app, components, lib) */
 @import "tailwindcss" source("../");
 
+/* dark: ve light: önekleri data-theme özniteliğine bağlıdır */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 /*
  * Akçe tasarım tokenları
  * Koyu tema varsayılan. Açık tema <html data-theme="light"> ile açılır.

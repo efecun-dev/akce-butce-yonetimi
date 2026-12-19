@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ChevronDownIcon } from "@/components/icons";
+import { ThemeToggleButton } from "@/components/theme/theme-toggle";
 
 export function MobileHeader() {
   return (
@@ -8,13 +9,16 @@ export function MobileHeader() {
       <Link href="/panel" aria-label="Akçe ana sayfa">
         <Logo size={24} />
       </Link>
-      <button
-        type="button"
-        className="border-line bg-surface flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium"
-      >
-        Ev bütçesi
-        <ChevronDownIcon className="text-muted" />
-      </button>
+      <div className="flex items-center gap-2">
+        <ThemeToggleButton />
+        <button
+          type="button"
+          className="border-line bg-surface flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium"
+        >
+          Ev bütçesi
+          <ChevronDownIcon className="text-muted" />
+        </button>
+      </div>
     </header>
   );
 }

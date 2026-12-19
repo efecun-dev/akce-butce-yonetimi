@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 // latin-ext: Türkçe karakterler (ş, ğ, ı, İ) için gerekli
@@ -23,7 +24,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    // data-theme açılış betiğiyle sunucu çıktısından önce değiştiği için uyarı bastırılır
+    <html
+      lang="tr"
+      data-theme="dark"
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

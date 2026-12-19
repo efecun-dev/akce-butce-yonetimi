@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { ChevronDownIcon } from "@/components/icons";
+import { ThemeToggleButton } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/cn";
 import { isActive, navItems } from "./nav-items";
 
@@ -58,10 +59,11 @@ export function Sidebar() {
         <span className="bg-surface-2 flex size-9 items-center justify-center rounded-full text-sm font-semibold">
           E
         </span>
-        <span className="flex flex-col leading-tight">
+        <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="text-sm font-medium">Efe</span>
           <span className="text-muted text-xs">Sahip</span>
         </span>
+        <ThemeToggleButton />
       </div>
     </aside>
   );
