@@ -101,6 +101,27 @@
 }
 
 @layer base {
+  /* Tailwind 4 butonlarda varsayılan imleci kullanır; tıklanabilir her öğede el imleci gösterilir */
+  button,
+  [role="button"],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="date"],
+  input[type="month"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"] {
+    cursor: pointer;
+  }
+
+  :is(button, input, select, textarea):disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
