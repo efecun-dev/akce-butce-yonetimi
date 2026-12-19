@@ -1,3 +1,4 @@
+export { Amount } from "./amount";
 export { Badge } from "./badge";
 export { Button } from "./button";
 export { Card, CardDescription, CardHeader, CardTitle } from "./card";

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/brand/logo";
 import {
+  Amount,
   Badge,
   Button,
   Card,
@@ -82,15 +83,15 @@ export default function BilesenlerPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardDescription>Gelir</CardDescription>
-          <p className="text-amount text-income mt-1">₺100.000</p>
+          <Amount value={100000} tone="income" className="text-amount mt-1 block" />
         </Card>
         <Card>
           <CardDescription>Gider</CardDescription>
-          <p className="text-amount text-expense mt-1">₺77.500</p>
+          <Amount value={77500} tone="expense" className="text-amount mt-1 block" />
         </Card>
         <Card>
           <CardDescription>Net</CardDescription>
-          <p className="text-amount mt-1">₺22.500</p>
+          <Amount value={22500} className="text-amount mt-1 block" />
         </Card>
       </div>
     </main>

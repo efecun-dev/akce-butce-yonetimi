@@ -18,13 +18,13 @@ Aileler ve şirketler için gelir-gider takip uygulaması. Bir evin aylık büt�
 | Uygulama     | Next.js 16 (App Router) + React 19 |
 | Dil          | TypeScript                         |
 | Stil         | Tailwind CSS 4                     |
-| Kod kalitesi | ESLint + Prettier                  |
+| Kod kalitesi | ESLint + Prettier + Vitest         |
 | Veritabanı   | PostgreSQL + Prisma (Aşama 2)      |
 | Kimlik       | Auth.js (Aşama 3)                  |
 
 ## Gereksinimler
 
-- Node.js 20.9 veya üstü
+- Node.js 22.12 veya üstü (`node -v` ile kontrol et)
 - npm
 
 ## Kurulum
@@ -41,22 +41,26 @@ Ardından tarayıcıda http://localhost:3000 adresini aç.
 
 ## Komutlar
 
-| Komut                  | Açıklama                              |
-| ---------------------- | ------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır        |
-| `npm run build`        | Üretim için derler                    |
-| `npm start`            | Derlenmiş uygulamayı çalıştırır       |
-| `npm run lint`         | ESLint ile kodu denetler              |
-| `npm run lint:fix`     | Düzeltilebilen lint hatalarını onarır |
-| `npm run format`       | Prettier ile tüm dosyaları biçimler   |
-| `npm run format:check` | Biçim hatalarını raporlar             |
-| `npm run typecheck`    | TypeScript tip kontrolü yapar         |
+| Komut                  | Açıklama                                 |
+| ---------------------- | ---------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır           |
+| `npm run build`        | Üretim için derler                       |
+| `npm start`            | Derlenmiş uygulamayı çalıştırır          |
+| `npm run lint`         | ESLint ile kodu denetler                 |
+| `npm run lint:fix`     | Düzeltilebilen lint hatalarını onarır    |
+| `npm run format`       | Prettier ile tüm dosyaları biçimler      |
+| `npm run format:check` | Biçim hatalarını raporlar                |
+| `npm run typecheck`    | TypeScript tip kontrolü yapar            |
+| `npm test`             | Birim testlerini çalıştırır (Vitest)     |
+| `npm run test:watch`   | Testleri değişiklikte yeniden çalıştırır |
 
 ## Proje yapısı
 
 ```
 src/
   app/          Sayfalar ve yerleşimler (App Router)
+  components/   Arayüz bileşenleri (ui, layout, theme, brand)
+  lib/          Yardımcılar (biçimlendirme, tema)
 public/         Statik dosyalar (logo, ikonlar)
 ```
 
