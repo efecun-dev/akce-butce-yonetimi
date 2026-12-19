@@ -19,13 +19,14 @@ Aileler ve şirketler için gelir-gider takip uygulaması. Bir evin aylık büt�
 | Dil          | TypeScript                         |
 | Stil         | Tailwind CSS 4                     |
 | Kod kalitesi | ESLint + Prettier + Vitest         |
-| Veritabanı   | PostgreSQL + Prisma (Aşama 2)      |
+| Veritabanı   | PostgreSQL + Prisma 7              |
 | Kimlik       | Auth.js (Aşama 3)                  |
 
 ## Gereksinimler
 
 - Node.js 22.12 veya üstü (`node -v` ile kontrol et)
 - npm
+- PostgreSQL 16 veya üstü. En kolayı [Docker Desktop](https://www.docker.com/products/docker-desktop/) ile `npm run db:up`
 
 ## Kurulum
 
@@ -34,25 +35,43 @@ git clone https://github.com/efecun-dev/akce.git
 cd akce
 npm install
 cp .env.example .env.local
+npm run db:up
 npm run dev
+```
+
+Veritabanının çalıştığını http://localhost:3000/api/saglik adresinden kontrol edebilirsin: `{"durum":"ok","veritabani":"ok"}` görmelisin.
+
+### Docker olmadan
+
+PostgreSQL'i doğrudan kurduysan bir kullanıcı ve veritabanı oluştur, sonra `.env.local` içindeki `DATABASE_URL` değerini ona göre düzenle:
+
+```sql
+CREATE USER akce WITH PASSWORD 'akce' CREATEDB;
+CREATE DATABASE akce OWNER akce;
 ```
 
 Ardından tarayıcıda http://localhost:3000 adresini aç.
 
 ## Komutlar
 
-| Komut                  | Açıklama                                 |
-| ---------------------- | ---------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır           |
-| `npm run build`        | Üretim için derler                       |
-| `npm start`            | Derlenmiş uygulamayı çalıştırır          |
-| `npm run lint`         | ESLint ile kodu denetler                 |
-| `npm run lint:fix`     | Düzeltilebilen lint hatalarını onarır    |
-| `npm run format`       | Prettier ile tüm dosyaları biçimler      |
-| `npm run format:check` | Biçim hatalarını raporlar                |
-| `npm run typecheck`    | TypeScript tip kontrolü yapar            |
-| `npm test`             | Birim testlerini çalıştırır (Vitest)     |
-| `npm run test:watch`   | Testleri değişiklikte yeniden çalıştırır |
+| Komut                  | Açıklama                                   |
+| ---------------------- | ------------------------------------------ |
+| `npm run dev`          | Geliştirme sunucusunu başlatır             |
+| `npm run build`        | Üretim için derler                         |
+| `npm start`            | Derlenmiş uygulamayı çalıştırır            |
+| `npm run lint`         | ESLint ile kodu denetler                   |
+| `npm run lint:fix`     | Düzeltilebilen lint hatalarını onarır      |
+| `npm run format`       | Prettier ile tüm dosyaları biçimler        |
+| `npm run format:check` | Biçim hatalarını raporlar                  |
+| `npm run typecheck`    | TypeScript tip kontrolü yapar              |
+| `npm test`             | Birim testlerini çalıştırır (Vitest)       |
+| `npm run test:watch`   | Testleri değişiklikte yeniden çalıştırır   |
+| `npm run db:up`        | Yerel PostgreSQL'i Docker ile başlatır     |
+| `npm run db:down`      | Yerel veritabanını durdurur                |
+| `npm run db:migrate`   | Şema değişikliklerini veritabanına uygular |
+| `npm run db:status`    | Migration durumunu gösterir                |
+| `npm run db:studio`    | Prisma Studio ile verileri tarayıcıda açar |
+| `npm run db:generate`  | Prisma istemcisini yeniden üretir          |
 
 ## Proje yapısı
 
@@ -60,7 +79,9 @@ Ardından tarayıcıda http://localhost:3000 adresini aç.
 src/
   app/          Sayfalar ve yerleşimler (App Router)
   components/   Arayüz bileşenleri (ui, layout, theme, brand)
-  lib/          Yardımcılar (biçimlendirme, tema)
+  lib/          Yardımcılar (biçimlendirme, tema, veritabanı)
+  generated/    Prisma'nın ürettiği istemci (commit edilmez)
+prisma/         Veritabanı şeması ve migration'lar
 public/         Statik dosyalar (logo, ikonlar)
 ```
 

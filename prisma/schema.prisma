@@ -1,0 +1,12 @@
+// Akçe veritabanı şeması
+// Modeller Aşama 2'nin sonraki adımlarında eklenecek.
+// Belgeler: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

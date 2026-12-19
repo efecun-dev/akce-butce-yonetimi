@@ -1,0 +1,24 @@
+# Yerel geliştirme veritabanı
+# Başlat: npm run db:up    Durdur: npm run db:down
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: akce-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: akce
+      POSTGRES_PASSWORD: akce
+      POSTGRES_DB: akce
+      TZ: Europe/Istanbul
+    ports:
+      - "5432:5432"
+    volumes:
+      - akce-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U akce -d akce"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  akce-db:
