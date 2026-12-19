@@ -1,12 +1,109 @@
 @import "tailwindcss";
 
-/* Geçici temel renkler. Tasarım tokenları Aşama 1'de eklenecek. */
-body {
-  background: #0f1012;
-  color: #f0f1f2;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+/*
+ * Akçe tasarım tokenları
+ * Koyu tema varsayılan. Açık tema <html data-theme="light"> ile açılır.
+ * Bileşenler yalnızca anlamsal renkleri kullanır (bg-surface, text-muted, text-income ...).
+ */
+
+:root {
+  color-scheme: dark;
+
+  --akce-bg: #0f1012;
+  --akce-surface: #17181b;
+  --akce-surface-2: #1f2124;
+  --akce-line: #2c2f33;
+  --akce-text: #f0f1f2;
+  --akce-muted: #a0a4aa;
+
+  --akce-primary: #3ddc97;
+  --akce-primary-fg: #021410;
+  --akce-income: #3ddc97;
+  --akce-expense: #f2a06b;
+  --akce-warn: #f5c451;
+  --akce-error: #f47c7c;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --akce-bg: #f4f8f6;
+  --akce-surface: #ffffff;
+  --akce-surface-2: #eaf2ee;
+  --akce-line: #d3e3db;
+  --akce-text: #0b2a20;
+  --akce-muted: #4a6a5e;
+
+  --akce-primary: #087a54;
+  --akce-primary-fg: #ffffff;
+  --akce-income: #087a54;
+  --akce-expense: #b4501e;
+  --akce-warn: #946200;
+  --akce-error: #b42828;
+}
+
+@theme inline {
+  /* Anlamsal renkler: temaya göre değişir */
+  --color-bg: var(--akce-bg);
+  --color-surface: var(--akce-surface);
+  --color-surface-2: var(--akce-surface-2);
+  --color-line: var(--akce-line);
+  --color-text: var(--akce-text);
+  --color-muted: var(--akce-muted);
+  --color-primary: var(--akce-primary);
+  --color-primary-fg: var(--akce-primary-fg);
+  --color-income: var(--akce-income);
+  --color-expense: var(--akce-expense);
+  --color-warn: var(--akce-warn);
+  --color-error: var(--akce-error);
+}
+
+@theme {
+  /* Marka yeşili */
+  --color-brand-950: #021410;
+  --color-brand-900: #07211a;
+  --color-brand-800: #0b4a37;
+  --color-brand-700: #087a54;
+  --color-brand-500: #0fae7b;
+  --color-brand-400: #3ddc97;
+  --color-brand-300: #8befb5;
+  --color-brand-100: #e3fbef;
+
+  /* Grafik kategori paleti (akış ekranı, kategori dağılımı) */
+  --color-chart-1: #f2a06b;
+  --color-chart-2: #f5c451;
+  --color-chart-3: #f47c7c;
+  --color-chart-4: #a78bfa;
+  --color-chart-5: #6ca6f5;
+  --color-chart-6: #5cc8d6;
+  --color-chart-7: #e58bc8;
+  --color-chart-8: #7d838b;
+  --color-chart-saving: #3ddc97;
+
+  /* Yazı tipleri: font dosyaları 2. adımda --font-inter ve --font-space-grotesk değişkenlerini doldurur */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display:
+    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Yazı boyutları */
+  --text-amount: 1.75rem;
+  --text-amount--line-height: 1.15;
+  --text-amount--font-weight: 600;
+  --text-amount-lg: 2.125rem;
+  --text-amount-lg--line-height: 1.1;
+  --text-amount-lg--font-weight: 700;
+
+  /* Köşeler (4px ızgara) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
 }
