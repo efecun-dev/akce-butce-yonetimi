@@ -20,7 +20,7 @@ Aileler ve şirketler için gelir-gider takip uygulaması. Bir evin aylık büt�
 | Stil         | Tailwind CSS 4                     |
 | Kod kalitesi | ESLint + Prettier + Vitest         |
 | Veritabanı   | PostgreSQL + Prisma 7              |
-| Kimlik       | Auth.js (Aşama 3)                  |
+| Kimlik       | Better Auth                        |
 
 ## Gereksinimler
 
@@ -34,9 +34,11 @@ Aileler ve şirketler için gelir-gider takip uygulaması. Bir evin aylık büt�
 git clone https://github.com/efecun-dev/akce.git
 cd akce
 npm install
-cp .env.example .env.local   # DATABASE_URL ve DIRECT_URL değerlerini doldur
+cp .env.example .env.local   # DATABASE_URL, DIRECT_URL ve BETTER_AUTH_SECRET değerlerini doldur
 npm run dev
 ```
+
+`BETTER_AUTH_SECRET` için `npx auth@latest secret` komutunun ürettiği değeri `.env.local` dosyasına yapıştır.
 
 Veritabanının çalıştığını http://localhost:3000/api/saglik adresinden kontrol edebilirsin: `{"durum":"ok","veritabani":"ok"}` görmelisin.
 
@@ -47,7 +49,7 @@ npm run db:deploy   # migration'ları uygular, tabloları oluşturur
 npm run db:seed     # "Ev bütçesi" ve "Şirket" örnek verisini yükler
 ```
 
-Örnek veri `demo@akce.local` kullanıcısına ait iki çalışma alanı kurar: Ekim–Aralık 2026 işlemleri, hesaplar, kategoriler ve bütçeler. Aralık toplamları nakit akışı tasarımıyla aynıdır. Komut tekrar çalıştırıldığında yalnızca demo verisini silip yeniden kurar, diğer kullanıcılara dokunmaz.
+Örnek veri `demo@akce.local` kullanıcısına ait iki çalışma alanı kurar: Ekim–Aralık 2026 işlemleri, hesaplar, kategoriler ve bütçeler. Aralık toplamları nakit akışı tasarımıyla aynıdır. Demo kullanıcının giriş bilgileri: `demo@akce.local` / `akce-demo-2026` (yalnızca geliştirme içindir). Komut tekrar çalıştırıldığında yalnızca demo verisini silip yeniden kurar, diğer kullanıcılara dokunmaz.
 
 ### Veritabanı: Supabase
 

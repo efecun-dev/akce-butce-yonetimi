@@ -8,12 +8,15 @@
  *
  * Çalıştırma: npm run db:seed
  *
+ * Demo kullanıcıyla giriş: demo@akce.local / akce-demo-2026
+ *
  * Betik yalnızca demo kullanıcısına (demo@akce.local) ait alanları siler ve
  * yeniden kurar; başka kullanıcıların verisine dokunmaz. İstediğin kadar
  * tekrar çalıştırabilirsin, sonuç her seferinde aynıdır.
  */
 import { config } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "better-auth/crypto";
 import {
   AccountType,
   CategoryKind,
@@ -26,6 +29,8 @@ import {
 config({ path: [".env.local", ".env"], quiet: true });
 
 const DEMO_EMAIL = "demo@akce.local";
+/** Yalnızca yerel geliştirme ve deneme için; gerçek kullanıcılar kendi şifresini belirler */
+const DEMO_PASSWORD = "akce-demo-2026";
 
 /** Seed'in kapsadığı aylar (yıl, ay 1-12). Son ay tasarımdaki aydır. */
 const MONTHS = [
@@ -693,15 +698,23 @@ async function main() {
 
     const user = await db.user.upsert({
       where: { email: DEMO_EMAIL },
-      update: { name: "Demo Kullanıcı" },
-      create: { email: DEMO_EMAIL, name: "Demo Kullanıcı" },
+      update: { name: "Demo Kullanıcı", emailVerified: true },
+      create: { email: DEMO_EMAIL, name: "Demo Kullanıcı", emailVerified: true },
+    });
+
+    // E-posta/şifre girişi: Better Auth şifreyi "credential" hesabında, kendi scrypt özetiyle tutar
+    const password = await hashPassword(DEMO_PASSWORD);
+    await db.account.upsert({
+      where: { providerId_accountId: { providerId: "credential", accountId: user.id } },
+      update: { password },
+      create: { userId: user.id, providerId: "credential", accountId: user.id, password },
     });
 
     for (const plan of [family, company]) {
       const result = await seedWorkspace(db, plan, user.id);
       console.log(`✓ ${result.name}: ${result.transactions} işlem, ${result.budgets} bütçe`);
     }
-    console.log(`Örnek veri hazır. Demo kullanıcı: ${DEMO_EMAIL}`);
+    console.log(`Örnek veri hazır. Giriş: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
   } finally {
     await db.$disconnect();
   }
