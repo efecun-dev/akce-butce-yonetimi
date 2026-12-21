@@ -8,6 +8,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // npm run db:seed ile çalışan örnek veri betiği
+    seed: "tsx prisma/seed.ts",
   },
   datasource: {
     // Migration'lar havuzun "transaction" modunda çalışmaz; varsa doğrudan/oturum bağlantısı kullanılır

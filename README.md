@@ -40,6 +40,15 @@ npm run dev
 
 Veritabanının çalıştığını http://localhost:3000/api/saglik adresinden kontrol edebilirsin: `{"durum":"ok","veritabani":"ok"}` görmelisin.
 
+### Tabloları kurma ve örnek veri
+
+```bash
+npm run db:deploy   # migration'ları uygular, tabloları oluşturur
+npm run db:seed     # "Ev bütçesi" ve "Şirket" örnek verisini yükler
+```
+
+Örnek veri `demo@akce.local` kullanıcısına ait iki çalışma alanı kurar: Ekim–Aralık 2026 işlemleri, hesaplar, kategoriler ve bütçeler. Aralık toplamları nakit akışı tasarımıyla aynıdır. Komut tekrar çalıştırıldığında yalnızca demo verisini silip yeniden kurar, diğer kullanıcılara dokunmaz.
+
 ### Veritabanı: Supabase
 
 1. Supabase panelinde projeyi aç ve üstteki **Connect** düğmesine tıkla.
@@ -60,24 +69,26 @@ npm run db:up
 
 ## Komutlar
 
-| Komut                  | Açıklama                                   |
-| ---------------------- | ------------------------------------------ |
-| `npm run dev`          | Geliştirme sunucusunu başlatır             |
-| `npm run build`        | Üretim için derler                         |
-| `npm start`            | Derlenmiş uygulamayı çalıştırır            |
-| `npm run lint`         | ESLint ile kodu denetler                   |
-| `npm run lint:fix`     | Düzeltilebilen lint hatalarını onarır      |
-| `npm run format`       | Prettier ile tüm dosyaları biçimler        |
-| `npm run format:check` | Biçim hatalarını raporlar                  |
-| `npm run typecheck`    | TypeScript tip kontrolü yapar              |
-| `npm test`             | Birim testlerini çalıştırır (Vitest)       |
-| `npm run test:watch`   | Testleri değişiklikte yeniden çalıştırır   |
-| `npm run db:up`        | Yerel PostgreSQL'i Docker ile başlatır     |
-| `npm run db:down`      | Yerel veritabanını durdurur                |
-| `npm run db:migrate`   | Şema değişikliklerini veritabanına uygular |
-| `npm run db:status`    | Migration durumunu gösterir                |
-| `npm run db:studio`    | Prisma Studio ile verileri tarayıcıda açar |
-| `npm run db:generate`  | Prisma istemcisini yeniden üretir          |
+| Komut                  | Açıklama                                           |
+| ---------------------- | -------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır                     |
+| `npm run build`        | Üretim için derler                                 |
+| `npm start`            | Derlenmiş uygulamayı çalıştırır                    |
+| `npm run lint`         | ESLint ile kodu denetler                           |
+| `npm run lint:fix`     | Düzeltilebilen lint hatalarını onarır              |
+| `npm run format`       | Prettier ile tüm dosyaları biçimler                |
+| `npm run format:check` | Biçim hatalarını raporlar                          |
+| `npm run typecheck`    | TypeScript tip kontrolü yapar                      |
+| `npm test`             | Birim testlerini çalıştırır (Vitest)               |
+| `npm run test:watch`   | Testleri değişiklikte yeniden çalıştırır           |
+| `npm run db:up`        | Yerel PostgreSQL'i Docker ile başlatır             |
+| `npm run db:down`      | Yerel veritabanını durdurur                        |
+| `npm run db:migrate`   | Şema değişikliğinden yeni migration üretir (yerel) |
+| `npm run db:deploy`    | Bekleyen migration'ları uygular (Supabase, canlı)  |
+| `npm run db:status`    | Migration durumunu gösterir                        |
+| `npm run db:seed`      | Demo çalışma alanlarını örnek veriyle kurar        |
+| `npm run db:studio`    | Prisma Studio ile verileri tarayıcıda açar         |
+| `npm run db:generate`  | Prisma istemcisini yeniden üretir                  |
 
 ## Proje yapısı
 
