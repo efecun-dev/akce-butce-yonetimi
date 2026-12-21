@@ -11,6 +11,6 @@ export default defineConfig({
   },
   datasource: {
     // Migration'lar havuzun "transaction" modunda çalışmaz; varsa doğrudan/oturum bağlantısı kullanılır
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL,
   },
 });

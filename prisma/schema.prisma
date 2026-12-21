@@ -31,7 +31,8 @@ model User {
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  memberships Membership[]
+  memberships         Membership[]
+  createdTransactions Transaction[]
 
   @@map("users")
 }
@@ -55,7 +56,11 @@ model Workspace {
   createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  memberships Membership[]
+  memberships  Membership[]
+  accounts     FinanceAccount[]
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
 
   @@map("workspaces")
 }
@@ -87,4 +92,142 @@ model Membership {
   @@unique([workspaceId, userId])
   @@index([userId])
   @@map("memberships")
+}
+
+// ---------------------------------------------------------------------------
+// Finans: hesaplar, kategoriler, işlemler, bütçeler
+// ---------------------------------------------------------------------------
+
+enum AccountType {
+  /// Banka hesabı
+  BANK
+  /// Nakit / cüzdan
+  CASH
+  /// Kredi kartı
+  CREDIT_CARD
+  /// Birikim / yatırım hesabı
+  SAVINGS
+  /// Diğer
+  OTHER
+
+  @@map("account_type")
+}
+
+/// Paranın durduğu yer: banka hesabı, cüzdan, kredi kartı.
+/// Auth.js'in kendi "Account" modeliyle çakışmaması için FinanceAccount adını taşır.
+model FinanceAccount {
+  id             String      @id @default(cuid())
+  workspaceId    String      @map("workspace_id")
+  name           String
+  type           AccountType
+  currency       String      @default("TRY") @db.Char(3)
+  /// Hesap Akçe'ye eklendiğindeki bakiye; güncel bakiye = açılış + işlemler
+  openingBalance Decimal     @default(0) @map("opening_balance") @db.Decimal(14, 2)
+  color          String?     @db.VarChar(7)
+  isArchived     Boolean     @default(false) @map("is_archived")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace         Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions      Transaction[] @relation("TransactionAccount")
+  incomingTransfers Transaction[] @relation("TransferTarget")
+
+  @@index([workspaceId])
+  @@map("finance_accounts")
+}
+
+enum CategoryKind {
+  INCOME
+  EXPENSE
+
+  @@map("category_kind")
+}
+
+/// Gelir ya da gider kategorisi. parentId ile bir seviye alt kategori desteklenir (Market > Meyve-sebze).
+model Category {
+  id          String       @id @default(cuid())
+  workspaceId String       @map("workspace_id")
+  parentId    String?      @map("parent_id")
+  name        String
+  kind        CategoryKind
+  /// #RRGGBB, akış ekranı ve grafiklerde kullanılır
+  color       String?      @db.VarChar(7)
+  icon        String?
+  sortOrder   Int          @default(0) @map("sort_order")
+  isArchived  Boolean      @default(false) @map("is_archived")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent       Category?     @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Category[]    @relation("CategoryTree")
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@index([workspaceId, kind])
+  @@index([parentId])
+  @@map("categories")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  /// Hesaplar arası aktarım: gelir ya da gider sayılmaz
+  TRANSFER
+
+  @@map("transaction_type")
+}
+
+/// Tek bir gelir, gider ya da transfer kaydı.
+/// amount her zaman pozitiftir; yönü type belirler.
+model Transaction {
+  id          String          @id @default(cuid())
+  workspaceId String          @map("workspace_id")
+  type        TransactionType
+  amount      Decimal         @db.Decimal(14, 2)
+  /// İşlemin gerçekleştiği gün (saat tutulmaz)
+  date        DateTime        @db.Date
+  /// Paranın çıktığı (gider, transfer) ya da girdiği (gelir) hesap
+  accountId   String          @map("account_id")
+  /// Yalnızca transferde: paranın gittiği hesap
+  toAccountId String?         @map("to_account_id")
+  /// Gelir ve giderde zorunlu, transferde boş (uygulama katmanında denetlenir)
+  categoryId  String?         @map("category_id")
+  note        String?
+  createdById String?         @map("created_by_id")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account   FinanceAccount  @relation("TransactionAccount", fields: [accountId], references: [id], onDelete: Restrict)
+  toAccount FinanceAccount? @relation("TransferTarget", fields: [toAccountId], references: [id], onDelete: Restrict)
+  category  Category?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, date])
+  @@index([accountId])
+  @@index([toAccountId])
+  @@index([categoryId])
+  @@map("transactions")
+}
+
+/// Bir kategorinin bir aylık harcama limiti.
+model Budget {
+  id             String   @id @default(cuid())
+  workspaceId    String   @map("workspace_id")
+  categoryId     String   @map("category_id")
+  /// Ayın ilk günü (ör. 2026-12-01)
+  month          DateTime @db.Date
+  amount         Decimal  @db.Decimal(14, 2)
+  /// Harcama bu yüzdeye ulaşınca uyarı verilir
+  alertThreshold Int      @default(80) @map("alert_threshold")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category  Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, month])
+  @@index([workspaceId, month])
+  @@map("budgets")
 }
