@@ -26,7 +26,7 @@ Aileler ve şirketler için gelir-gider takip uygulaması. Bir evin aylık büt�
 
 - Node.js 22.12 veya üstü (`node -v` ile kontrol et)
 - npm
-- PostgreSQL 16 veya üstü. En kolayı [Docker Desktop](https://www.docker.com/products/docker-desktop/) ile `npm run db:up`
+- PostgreSQL veritabanı: [Supabase](https://supabase.com) projesi ya da yerelde Docker ile `npm run db:up`
 
 ## Kurulum
 
@@ -34,23 +34,29 @@ Aileler ve şirketler için gelir-gider takip uygulaması. Bir evin aylık büt�
 git clone https://github.com/efecun-dev/akce.git
 cd akce
 npm install
-cp .env.example .env.local
-npm run db:up
+cp .env.example .env.local   # DATABASE_URL ve DIRECT_URL değerlerini doldur
 npm run dev
 ```
 
 Veritabanının çalıştığını http://localhost:3000/api/saglik adresinden kontrol edebilirsin: `{"durum":"ok","veritabani":"ok"}` görmelisin.
 
-### Docker olmadan
+### Veritabanı: Supabase
 
-PostgreSQL'i doğrudan kurduysan bir kullanıcı ve veritabanı oluştur, sonra `.env.local` içindeki `DATABASE_URL` değerini ona göre düzenle:
+1. Supabase panelinde projeyi aç ve üstteki **Connect** düğmesine tıkla.
+2. **Transaction pooler** bağlantısını `.env.local` içindeki `DATABASE_URL`'e, **Session pooler** bağlantısını `DIRECT_URL`'e yapıştır. İkisinin sonuna da `?uselibpqcompat=true&sslmode=require` ekle.
+3. `[YOUR-PASSWORD]` yerine veritabanı şifreni yaz. Şifreyi unuttuysan **Project Settings › Database › Reset database password**.
 
-```sql
-CREATE USER akce WITH PASSWORD 'akce' CREATEDB;
-CREATE DATABASE akce OWNER akce;
+Uygulama `DATABASE_URL` ile, migration komutları `DIRECT_URL` ile bağlanır. "Direct connection" (`db.<ref>.supabase.co`) yalnızca IPv6 destekler; ağın IPv6 desteklemiyorsa bağlanamaz, bu yüzden havuz (pooler) adresleri kullanılır.
+
+Tablolara yalnızca uygulama üzerinden erişilir. Supabase'in otomatik REST API'si (Data API) kullanılmadığı için **Project Settings › Data API** bölümünden kapatılması önerilir.
+
+### Veritabanı: yerel Docker
+
+```bash
+npm run db:up
 ```
 
-Ardından tarayıcıda http://localhost:3000 adresini aç.
+`.env.local` içinde `DATABASE_URL="postgresql://akce:akce@localhost:5432/akce?schema=public"` kullan, `DIRECT_URL` satırını sil.
 
 ## Komutlar
 
