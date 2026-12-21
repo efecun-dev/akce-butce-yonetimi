@@ -1,6 +1,10 @@
 // Akçe veritabanı şeması
-// Modeller Aşama 2'nin sonraki adımlarında eklenecek.
 // Belgeler: https://pris.ly/d/prisma-schema
+//
+// Kurallar:
+// - Model ve alan adları İngilizce, tablo ve kolon adları snake_case (@@map / @map)
+// - Kimlikler cuid, zamanlar saat dilimli (timestamptz)
+// - Para tutarları Decimal(14, 2), asla Float değil
 
 generator client {
   provider = "prisma-client"
@@ -9,4 +13,78 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Kullanıcılar ve çalışma alanları
+// ---------------------------------------------------------------------------
+
+/// Uygulamaya giriş yapan kişi. Alanlar Auth.js Prisma adaptörüyle uyumludur (Aşama 3).
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime? @map("email_verified") @db.Timestamptz(3)
+  image         String?
+  /// E-posta/şifre girişi için bcrypt/argon2 özeti; yalnızca Google ile girenlerde boş
+  passwordHash  String?   @map("password_hash")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships Membership[]
+
+  @@map("users")
+}
+
+enum WorkspaceType {
+  /// Ev bütçesi
+  FAMILY
+  /// Şirket
+  COMPANY
+
+  @@map("workspace_type")
+}
+
+/// Bütçenin tutulduğu alan: bir aile ya da bir şirket. Tüm finansal veriler bir alana bağlıdır.
+model Workspace {
+  id        String        @id @default(cuid())
+  name      String
+  type      WorkspaceType
+  /// ISO 4217 para birimi kodu
+  currency  String        @default("TRY") @db.Char(3)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships Membership[]
+
+  @@map("workspaces")
+}
+
+enum MemberRole {
+  /// Sahip: alanı silebilir, sahipliği devredebilir
+  OWNER
+  /// Yönetici: üyeleri ve ayarları yönetir
+  ADMIN
+  /// Üye: işlem ekler ve düzenler
+  MEMBER
+  /// Salt okunur: yalnızca görüntüler
+  VIEWER
+
+  @@map("member_role")
+}
+
+/// Kullanıcının bir çalışma alanındaki üyeliği ve rolü.
+model Membership {
+  id          String     @id @default(cuid())
+  workspaceId String     @map("workspace_id")
+  userId      String     @map("user_id")
+  role        MemberRole @default(MEMBER)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("memberships")
 }
