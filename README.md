@@ -69,6 +69,18 @@ npm run db:up
 
 `.env.local` içinde `DATABASE_URL="postgresql://akce:akce@localhost:5432/akce?schema=public"` kullan, `DIRECT_URL` satırını sil.
 
+### Google ile giriş (isteğe bağlı)
+
+1. [Google Cloud Console](https://console.cloud.google.com)'da bir proje aç (ör. "Akçe").
+2. **Google Auth Platform › Branding**: uygulama adı "Akçe" ve destek e-postası gir.
+3. **Audience**: kullanıcı türü **External**. Uygulama "Testing" durumundayken yalnızca **Test users** listesine eklenen Google hesapları giriş yapabilir.
+4. **Clients › Create client › Web application**:
+   - Authorized JavaScript origins: `http://localhost:3000`
+   - Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google`
+5. Oluşan **Client ID** ve **Client secret** değerlerini `.env.local` içindeki `GOOGLE_CLIENT_ID` ve `GOOGLE_CLIENT_SECRET` satırlarına yaz, geliştirme sunucusunu yeniden başlat.
+
+Canlıya alırken aynı istemciye `https://alan-adin.com` ve `https://alan-adin.com/api/auth/callback/google` adreslerini de ekle. İki değişken boşsa Google ile giriş kapalı kalır, e-posta ve şifre girişi çalışmaya devam eder.
+
 ## Komutlar
 
 | Komut                  | Açıklama                                           |

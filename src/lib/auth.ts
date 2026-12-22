@@ -9,7 +9,14 @@ import { getDb } from "@/lib/db";
  * Belgeler: https://www.better-auth.com/docs
  *
  * Gerekli ortam değişkenleri: BETTER_AUTH_SECRET, BETTER_AUTH_URL
+ * İsteğe bağlı: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (ikisi de doluysa Google ile giriş açılır)
  */
+
+/** Google ile giriş yapılandırılmış mı? Giriş sayfası düğmeyi buna göre gösterir. */
+export function isGoogleEnabled(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
 function createAuth() {
   return betterAuth({
     appName: "Akçe",
@@ -20,6 +27,23 @@ function createAuth() {
       maxPasswordLength: 128,
       // Kayıttan sonra kullanıcı doğrudan oturum açmış olur
       autoSignIn: true,
+    },
+    socialProviders: isGoogleEnabled()
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            // Birden çok Google hesabı olanlar her seferinde hesap seçebilsin
+            prompt: "select_account",
+          },
+        }
+      : undefined,
+    account: {
+      accountLinking: {
+        // Aynı e-postayla önce şifreyle kayıt olan biri Google ile girince tek hesapta birleşir.
+        // Better Auth bunu yalnızca Google e-postayı doğrulanmış bildirdiğinde yapar.
+        enabled: true,
+      },
     },
     session: {
       // 30 gün; her gün kullanımda süre uzar
