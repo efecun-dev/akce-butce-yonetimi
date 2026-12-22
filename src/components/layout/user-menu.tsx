@@ -3,42 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { LogOutIcon } from "@/components/icons";
+import { Avatar } from "@/components/ui";
 import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
-
-function initials(name: string | undefined) {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  const first = parts[0]?.[0] ?? "";
-  const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "";
-  return (first + last).toLocaleUpperCase("tr-TR") || "?";
-}
-
-function Avatar({ name, image, size }: { name?: string; image?: string | null; size: number }) {
-  if (image) {
-    // Google profil fotoğrafı; next/image için dış alan adı tanımlamaya gerek kalmasın diye düz img
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={image}
-        alt=""
-        width={size}
-        height={size}
-        referrerPolicy="no-referrer"
-        className="shrink-0 rounded-full object-cover"
-      />
-    );
-  }
-  return (
-    <span
-      className="bg-surface-2 flex shrink-0 items-center justify-center rounded-full text-sm font-semibold"
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      {initials(name)}
-    </span>
-  );
-}
 
 /**
  * Oturumdaki kullanıcı ve çıkış menüsü.

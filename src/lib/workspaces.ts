@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { MemberRole, WorkspaceType } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
+import { can, type Permission } from "@/lib/roles";
 import { requireSession } from "@/lib/session";
 
 /** Etkin çalışma alanının kimliğini tutan çerez */
@@ -51,4 +52,51 @@ export async function setActiveWorkspaceCookie(workspaceId: string) {
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
   });
+}
+
+/** Etkin alan çerezini siler (alandan ayrılınca) */
+export async function clearActiveWorkspaceCookie() {
+  (await cookies()).delete(ACTIVE_WORKSPACE_COOKIE);
+}
+
+/**
+ * Etkin alanda bu yetki yoksa hata fırlatır. Server action'ların başında kullanılır;
+ * arayüzde düğmeyi gizlemek koruma sayılmaz.
+ */
+export async function requirePermission(permission: Permission) {
+  const context = await getWorkspaceContext();
+  if (!can(context.active.role, permission)) {
+    throw new PermissionError(permission);
+  }
+  return context;
+}
+
+export class PermissionError extends Error {
+  constructor(public permission: Permission) {
+    super(`Bu işlem için yetkin yok (${permission})`);
+    this.name = "PermissionError";
+  }
+}
+
+export type MemberSummary = {
+  id: string;
+  role: MemberRole;
+  createdAt: Date;
+  user: { id: string; name: string; email: string; image: string | null };
+};
+
+/** Alanın üyeleri: önce yüksek roller, sonra katılma sırası */
+export async function listMembers(workspaceId: string): Promise<MemberSummary[]> {
+  const members = await getDb().membership.findMany({
+    where: { workspaceId },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      role: true,
+      createdAt: true,
+      user: { select: { id: true, name: true, email: true, image: true } },
+    },
+  });
+  const order: Record<MemberRole, number> = { OWNER: 0, ADMIN: 1, MEMBER: 2, VIEWER: 3 };
+  return members.sort((a, b) => order[a.role] - order[b.role]);
 }

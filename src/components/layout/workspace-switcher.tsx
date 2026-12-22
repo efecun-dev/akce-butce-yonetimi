@@ -13,9 +13,10 @@ import {
 } from "@/components/icons";
 import type { WorkspaceType } from "@/generated/prisma/enums";
 import { cn } from "@/lib/cn";
+import { roleInfo, type Role } from "@/lib/roles";
 import { workspaceTypeInfo } from "@/lib/workspace-schema";
 
-export type SwitcherWorkspace = { id: string; name: string; type: WorkspaceType };
+export type SwitcherWorkspace = { id: string; name: string; type: WorkspaceType; role: Role };
 
 const typeIcon = { FAMILY: HomeHeartIcon, COMPANY: BuildingIcon } as const;
 
@@ -124,7 +125,9 @@ export function WorkspaceSwitcher({ workspaces, activeId, variant = "sidebar" }:
                     <Icon className="text-muted shrink-0" width={18} height={18} />
                     <span className="flex min-w-0 flex-1 flex-col leading-tight">
                       <span className="truncate font-medium">{w.name}</span>
-                      <span className="text-muted text-xs">{workspaceTypeInfo[w.type].label}</span>
+                      <span className="text-muted text-xs">
+                        {workspaceTypeInfo[w.type].label} · {roleInfo[w.role].label}
+                      </span>
                     </span>
                     {isActive && (
                       <CheckIcon className="text-primary shrink-0" width={18} height={18} />

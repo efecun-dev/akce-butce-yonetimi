@@ -11,7 +11,7 @@ async function Loader({ variant }: { variant: Variant }) {
     <WorkspaceSwitcher
       variant={variant}
       activeId={active.id}
-      workspaces={workspaces.map(({ id, name, type }) => ({ id, name, type }))}
+      workspaces={workspaces.map(({ id, name, type, role }) => ({ id, name, type, role }))}
     />
   );
 }

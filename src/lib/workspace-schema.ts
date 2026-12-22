@@ -16,13 +16,17 @@ export const workspaceTypeInfo = {
   },
 } as const;
 
+const workspaceName = z
+  .string()
+  .trim()
+  .min(2, "Ad en az 2 karakter olmalı.")
+  .max(60, "Ad en fazla 60 karakter olabilir.");
+
 export const createWorkspaceSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Ad en az 2 karakter olmalı.")
-    .max(60, "Ad en fazla 60 karakter olabilir."),
+  name: workspaceName,
   type: z.enum(workspaceTypes, { error: "Bir tür seç." }),
 });
+
+export const renameWorkspaceSchema = z.object({ name: workspaceName });
 
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
