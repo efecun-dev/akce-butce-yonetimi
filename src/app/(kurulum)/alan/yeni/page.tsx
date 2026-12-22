@@ -8,7 +8,7 @@ export default function NewWorkspacePage() {
   return (
     <AuthCard
       title="Çalışma alanı oluştur"
-      description="Bir ev bütçesi ya da bir şirket için ayrı alan aç. Daha sonra başka alanlar ekleyip aralarında geçiş yapabilirsin."
+      description="Bir ev bütçesi ya da bir şirket için ayrı alan aç. Türüne uygun gelir ve gider kategorileri hazır gelir."
     >
       <CreateWorkspaceForm />
     </AuthCard>

@@ -25,6 +25,7 @@ import {
   TransactionType,
   WorkspaceType,
 } from "../src/generated/prisma/client";
+import type { CategoryIconName } from "../src/lib/category-icon-names";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
@@ -107,6 +108,7 @@ type AccountKey = string;
 type CategoryPlan = {
   key: string;
   name: string;
+  icon: CategoryIconName;
   kind: CategoryKind;
   color: string;
   /** Aralık 2026 tutarı (TL). Alt kategorisi olanlarda alt kategorilerin toplamıdır. */
@@ -182,6 +184,7 @@ const family: WorkspacePlan = {
     {
       key: "ana-maas",
       name: "Ana maaş",
+      icon: "maas",
       kind: CategoryKind.INCOME,
       color: "#8BEFB5",
       amount: 48_000,
@@ -192,6 +195,7 @@ const family: WorkspacePlan = {
     {
       key: "ikinci-maas",
       name: "İkinci maaş",
+      icon: "maas",
       kind: CategoryKind.INCOME,
       color: "#3DDC97",
       amount: 36_000,
@@ -202,6 +206,7 @@ const family: WorkspacePlan = {
     {
       key: "kira-geliri",
       name: "Kira geliri",
+      icon: "anahtar",
       kind: CategoryKind.INCOME,
       color: "#1FC488",
       amount: 9_500,
@@ -212,6 +217,7 @@ const family: WorkspacePlan = {
     {
       key: "serbest-is",
       name: "Serbest iş",
+      icon: "bilgisayar",
       kind: CategoryKind.INCOME,
       color: "#12A472",
       amount: 6_500,
@@ -222,6 +228,7 @@ const family: WorkspacePlan = {
     {
       key: "kira",
       name: "Kira ve aidat",
+      icon: "ev",
       kind: CategoryKind.EXPENSE,
       color: "#F2A06B",
       amount: 22_000,
@@ -233,6 +240,7 @@ const family: WorkspacePlan = {
     {
       key: "market",
       name: "Market",
+      icon: "market",
       kind: CategoryKind.EXPENSE,
       color: "#F5C451",
       amount: 14_500,
@@ -252,6 +260,7 @@ const family: WorkspacePlan = {
     {
       key: "kredi-karti",
       name: "Kredi kartı",
+      icon: "kart",
       kind: CategoryKind.EXPENSE,
       color: "#F47C7C",
       amount: 9_000,
@@ -262,6 +271,7 @@ const family: WorkspacePlan = {
     {
       key: "egitim",
       name: "Eğitim",
+      icon: "egitim",
       kind: CategoryKind.EXPENSE,
       color: "#A78BFA",
       amount: 8_000,
@@ -272,6 +282,7 @@ const family: WorkspacePlan = {
     {
       key: "faturalar",
       name: "Faturalar",
+      icon: "fatura",
       kind: CategoryKind.EXPENSE,
       color: "#6CA6F5",
       budget: 7_000,
@@ -279,6 +290,7 @@ const family: WorkspacePlan = {
         {
           key: "dogalgaz",
           name: "Doğalgaz",
+          icon: "dogalgaz",
           kind: CategoryKind.EXPENSE,
           color: "#6CA6F5",
           amount: 2_600,
@@ -288,6 +300,7 @@ const family: WorkspacePlan = {
         {
           key: "elektrik",
           name: "Elektrik",
+          icon: "elektrik",
           kind: CategoryKind.EXPENSE,
           color: "#6CA6F5",
           amount: 1_900,
@@ -297,6 +310,7 @@ const family: WorkspacePlan = {
         {
           key: "internet",
           name: "İnternet ve telefon",
+          icon: "internet",
           kind: CategoryKind.EXPENSE,
           color: "#6CA6F5",
           amount: 1_600,
@@ -307,6 +321,7 @@ const family: WorkspacePlan = {
         {
           key: "su",
           name: "Su",
+          icon: "su",
           kind: CategoryKind.EXPENSE,
           color: "#6CA6F5",
           amount: 700,
@@ -318,6 +333,7 @@ const family: WorkspacePlan = {
     {
       key: "ulasim",
       name: "Ulaşım",
+      icon: "araba",
       kind: CategoryKind.EXPENSE,
       color: "#5CC8D6",
       amount: 5_200,
@@ -328,6 +344,7 @@ const family: WorkspacePlan = {
     {
       key: "disarida-yemek",
       name: "Dışarıda yemek",
+      icon: "yemek",
       kind: CategoryKind.EXPENSE,
       color: "#E58BC8",
       amount: 4_600,
@@ -339,6 +356,7 @@ const family: WorkspacePlan = {
     {
       key: "diger",
       name: "Diğer",
+      icon: "diger",
       kind: CategoryKind.EXPENSE,
       color: "#7D838B",
       amount: 3_500,
@@ -348,6 +366,7 @@ const family: WorkspacePlan = {
     {
       key: "saglik",
       name: "Sağlık",
+      icon: "saglik",
       kind: CategoryKind.EXPENSE,
       color: "#F7B9A0",
       amount: 2_500,
@@ -358,6 +377,7 @@ const family: WorkspacePlan = {
     {
       key: "abonelikler",
       name: "Abonelikler",
+      icon: "eglence",
       kind: CategoryKind.EXPENSE,
       color: "#C9CDD3",
       amount: 1_400,
@@ -401,6 +421,7 @@ const company: WorkspacePlan = {
     {
       key: "urun",
       name: "Ürün satışları",
+      icon: "magaza",
       kind: CategoryKind.INCOME,
       color: "#8BEFB5",
       amount: 1_840_000,
@@ -410,6 +431,7 @@ const company: WorkspacePlan = {
     {
       key: "abonelik",
       name: "Abonelik gelirleri",
+      icon: "abonelik",
       kind: CategoryKind.INCOME,
       color: "#3DDC97",
       amount: 620_000,
@@ -419,6 +441,7 @@ const company: WorkspacePlan = {
     {
       key: "danismanlik",
       name: "Danışmanlık",
+      icon: "anlasma",
       kind: CategoryKind.INCOME,
       color: "#1FC488",
       amount: 240_000,
@@ -428,6 +451,7 @@ const company: WorkspacePlan = {
     {
       key: "faiz",
       name: "Faiz ve diğer",
+      icon: "yatirim",
       kind: CategoryKind.INCOME,
       color: "#12A472",
       amount: 50_000,
@@ -438,6 +462,7 @@ const company: WorkspacePlan = {
     {
       key: "personel",
       name: "Personel",
+      icon: "ekip",
       kind: CategoryKind.EXPENSE,
       color: "#6CA6F5",
       amount: 1_120_000,
@@ -449,6 +474,7 @@ const company: WorkspacePlan = {
     {
       key: "tedarik",
       name: "Tedarik",
+      icon: "paket",
       kind: CategoryKind.EXPENSE,
       color: "#F2A06B",
       amount: 380_000,
@@ -465,6 +491,7 @@ const company: WorkspacePlan = {
     {
       key: "vergi",
       name: "Vergi ve SGK",
+      icon: "yuzde",
       kind: CategoryKind.EXPENSE,
       color: "#F47C7C",
       amount: 310_000,
@@ -475,6 +502,7 @@ const company: WorkspacePlan = {
     {
       key: "pazarlama",
       name: "Pazarlama",
+      icon: "reklam",
       kind: CategoryKind.EXPENSE,
       color: "#E58BC8",
       amount: 260_000,
@@ -486,6 +514,7 @@ const company: WorkspacePlan = {
     {
       key: "kira",
       name: "Kira ve ofis",
+      icon: "bina",
       kind: CategoryKind.EXPENSE,
       color: "#F5C451",
       amount: 180_000,
@@ -497,6 +526,7 @@ const company: WorkspacePlan = {
     {
       key: "yazilim",
       name: "Yazılım",
+      icon: "bulut",
       kind: CategoryKind.EXPENSE,
       color: "#A78BFA",
       amount: 140_000,
@@ -508,6 +538,7 @@ const company: WorkspacePlan = {
     {
       key: "lojistik",
       name: "Lojistik",
+      icon: "kargo",
       kind: CategoryKind.EXPENSE,
       color: "#5CC8D6",
       amount: 90_000,
@@ -518,6 +549,7 @@ const company: WorkspacePlan = {
     {
       key: "diger",
       name: "Diğer",
+      icon: "diger",
       kind: CategoryKind.EXPENSE,
       color: "#7D838B",
       amount: 60_000,
@@ -579,6 +611,7 @@ async function seedWorkspace(db: PrismaClient, plan: WorkspacePlan, userId: stri
     data: plan.categories.map((c, i) => ({
       workspaceId: workspace.id,
       name: c.name,
+      icon: c.icon,
       kind: c.kind,
       color: c.color,
       sortOrder: i,
@@ -594,6 +627,7 @@ async function seedWorkspace(db: PrismaClient, plan: WorkspacePlan, userId: stri
         workspaceId: workspace.id,
         parentId: parents[i].id,
         name: c.name,
+        icon: c.icon,
         kind: c.kind,
         color: c.color,
         sortOrder: j,

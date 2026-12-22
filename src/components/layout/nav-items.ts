@@ -6,6 +6,7 @@ import {
   IslemlerIcon,
   OzetIcon,
   RaporlarIcon,
+  TagsIcon,
   WalletIcon,
 } from "@/components/icons";
 
@@ -22,6 +23,7 @@ export const navItems: NavItem[] = [
   { href: "/akis", label: "Akış", icon: AkisIcon, mobile: true },
   { href: "/islemler", label: "İşlemler", icon: IslemlerIcon, mobile: true },
   { href: "/hesaplar", label: "Hesaplar", icon: WalletIcon, mobile: false },
+  { href: "/kategoriler", label: "Kategoriler", icon: TagsIcon, mobile: false },
   { href: "/butceler", label: "Bütçeler", icon: ButcelerIcon, mobile: true },
   { href: "/raporlar", label: "Raporlar", icon: RaporlarIcon, mobile: false },
   { href: "/ayarlar", label: "Ayarlar", icon: AyarlarIcon, mobile: true },

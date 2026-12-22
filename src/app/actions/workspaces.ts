@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { insertDefaultCategories } from "@/lib/categories";
 import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { createWorkspaceSchema } from "@/lib/workspace-schema";
@@ -12,7 +13,7 @@ export type CreateWorkspaceState = {
   values?: { name: string; type: string };
 };
 
-/** Yeni çalışma alanı açar, kullanıcıyı sahibi yapar ve etkin alan olarak seçer */
+/** Yeni çalışma alanını başlangıç kategorileriyle açar, kullanıcıyı sahibi yapar ve etkin alan olarak seçer */
 export async function createWorkspace(
   _prev: CreateWorkspaceState,
   formData: FormData,
@@ -31,15 +32,16 @@ export async function createWorkspace(
 
   let workspaceId: string;
   try {
-    const workspace = await getDb().workspace.create({
-      data: {
-        name: parsed.data.name,
-        type: parsed.data.type,
-        memberships: { create: { userId: session.user.id, role: "OWNER" } },
-      },
-      select: { id: true },
+    const { name, type } = parsed.data;
+    // Kategoriler eklenemezse alan da açılmaz; yarım kalmış alan oluşmaz
+    workspaceId = await getDb().$transaction(async (tx) => {
+      const workspace = await tx.workspace.create({
+        data: { name, type, memberships: { create: { userId: session.user.id, role: "OWNER" } } },
+        select: { id: true },
+      });
+      await insertDefaultCategories(tx, workspace.id, type);
+      return workspace.id;
     });
-    workspaceId = workspace.id;
   } catch (error) {
     console.error("Çalışma alanı oluşturulamadı", error);
     return { values, errors: { form: "Çalışma alanı oluşturulamadı. Biraz sonra tekrar dene." } };

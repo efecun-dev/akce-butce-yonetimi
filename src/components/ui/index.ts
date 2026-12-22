@@ -5,5 +5,6 @@ export { Button } from "./button";
 export { Card, CardDescription, CardHeader, CardTitle } from "./card";
 export { ColorPicker } from "./color-picker";
 export { Dialog } from "./dialog";
+export { IconBadge } from "./icon-badge";
 export { Input } from "./input";
 export { Select, SelectControl, type SelectOption } from "./select";

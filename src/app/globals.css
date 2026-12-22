@@ -27,6 +27,8 @@
   --akce-expense: #f2a06b;
   --akce-warn: #f5c451;
   --akce-error: #f47c7c;
+  /* Hesap ve kategori ikonlarında kendi renginin payı; açık temada koyulaştırılır */
+  --akce-icon-tint: 100%;
 }
 
 [data-theme="light"] {
@@ -45,6 +47,7 @@
   --akce-expense: #b4501e;
   --akce-warn: #946200;
   --akce-error: #b42828;
+  --akce-icon-tint: 58%;
 }
 
 @theme inline {
