@@ -39,7 +39,11 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           name="role"
           label="Rol"
           defaultValue={state.values?.role ?? defaultRole}
-          options={roles.map((r) => ({ value: r, label: roleInfo[r].label }))}
+          options={roles.map((r) => ({
+            value: r,
+            label: roleInfo[r].label,
+            description: roleInfo[r].description,
+          }))}
           error={state.errors?.role}
           className="sm:w-40"
         />

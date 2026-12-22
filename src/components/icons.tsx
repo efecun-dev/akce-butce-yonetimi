@@ -149,3 +149,54 @@ export const BuildingIcon = (p: IconProps) => (
     <path d="M3 21h18M8 8h3M8 12h3M8 16h3" />
   </Base>
 );
+
+export const CloseIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Base>
+);
+
+/** Hesaplar menüsü ve nakit hesap */
+export const WalletIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M19 7H5a2 2 0 0 1 0-4h12v4" />
+    <path d="M3 5v14a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1" />
+    <path d="M16.5 14h.01" />
+  </Base>
+);
+
+export const BankIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 10l9-6 9 6z" />
+    <path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 21h18" />
+  </Base>
+);
+
+export const CardIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3 10h18M7 15h3" />
+  </Base>
+);
+
+/** Birikim: üst üste paralar */
+export const CoinsIcon = (p: IconProps) => (
+  <Base {...p}>
+    <ellipse cx="12" cy="6" rx="8" ry="3" />
+    <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" />
+    <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+  </Base>
+);
+
+export const BoxIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 8l8-4 8 4v8l-8 4-8-4z" />
+    <path d="M4 8l8 4 8-4M12 12v8" />
+  </Base>
+);
+
+export const ChevronRightIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M9 6l6 6-6 6" />
+  </Base>
+);

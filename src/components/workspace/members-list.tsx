@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { changeMemberRole, removeMember, type ActionResult } from "@/app/actions/members";
-import { Avatar, Badge, Button } from "@/components/ui";
+import { Avatar, Badge, Button, SelectControl } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { assignableRoles, canManageMember, roleInfo, type Role } from "@/lib/roles";
 
@@ -68,32 +68,19 @@ function MemberItem({
 
         <div className="flex items-center gap-2">
           {manageable ? (
-            <div className="relative">
-              <select
-                aria-label={`${member.user.name} için rol`}
-                value={member.role}
-                disabled={pending}
-                onChange={(e) => run(() => changeMemberRole(member.id, e.target.value))}
-                className="border-line bg-surface-2 hover:bg-surface focus-visible:outline-primary h-control-sm appearance-none rounded-md border pr-7 pl-2.5 text-xs font-medium transition focus-visible:outline-2"
-              >
-                {options.map((role) => (
-                  <option key={role} value={role}>
-                    {roleInfo[role].label}
-                  </option>
-                ))}
-              </select>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="text-muted pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </div>
+            <SelectControl
+              size="sm"
+              aria-label={`${member.user.name} için rol`}
+              value={member.role}
+              disabled={pending}
+              onValueChange={(role) => run(() => changeMemberRole(member.id, role))}
+              options={options.map((role) => ({
+                value: role,
+                label: roleInfo[role].label,
+                description: roleInfo[role].description,
+              }))}
+              className="w-28"
+            />
           ) : (
             <Badge tone={member.role === "OWNER" ? "income" : "neutral"}>
               {roleInfo[member.role].label}

@@ -115,7 +115,7 @@ E-postaların gerçekten gönderilmesi için `.env.local` dosyasına bir SMTP he
 ```
 src/
   app/          Sayfalar ve yerleşimler (App Router)
-  components/   Arayüz bileşenleri (ui, layout, theme, brand)
+  components/   Arayüz bileşenleri (ui, layout, theme, brand, accounts ...)
   lib/          Yardımcılar (biçimlendirme, tema, veritabanı)
   generated/    Prisma'nın ürettiği istemci (commit edilmez)
 prisma/         Veritabanı şeması ve migration'lar

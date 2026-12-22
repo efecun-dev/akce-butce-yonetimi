@@ -3,5 +3,7 @@ export { Avatar, initials } from "./avatar";
 export { Badge } from "./badge";
 export { Button } from "./button";
 export { Card, CardDescription, CardHeader, CardTitle } from "./card";
+export { ColorPicker } from "./color-picker";
+export { Dialog } from "./dialog";
 export { Input } from "./input";
-export { Select } from "./select";
+export { Select, SelectControl, type SelectOption } from "./select";
