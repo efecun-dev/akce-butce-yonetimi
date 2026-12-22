@@ -9,6 +9,11 @@ describe("toKurus / fromKurus", () => {
     expect(toKurus(null)).toBe(0);
   });
 
+  it("sayı olmayan ve güvenli aralığı aşan tutarda hata verir", () => {
+    expect(() => toKurus("abc")).toThrow("Geçersiz tutar");
+    expect(() => toKurus("99999999999999999")).toThrow("Geçersiz tutar");
+  });
+
   it("kuruşu iki haneyle yazar", () => {
     expect(fromKurus(1245075)).toBe("12450.75");
     expect(fromKurus(-5)).toBe("-0.05");
@@ -32,6 +37,12 @@ describe("accountBalance", () => {
       }),
     ).toBe(105025);
   });
+
+  it("borçlu açılan hesapta gelen transfer borcu azaltır", () => {
+    expect(accountBalance({ opening: "-3000", expense: "250.5", transferIn: "1000" })).toBe(
+      -225050,
+    );
+  });
 });
 
 describe("summarizeBalances", () => {
@@ -41,5 +52,10 @@ describe("summarizeBalances", () => {
       debts: 4000,
       net: 8500,
     });
+  });
+
+  it("hesap yoksa hepsi sıfır, yalnızca borç varsa net eksidir", () => {
+    expect(summarizeBalances([])).toEqual({ assets: 0, debts: 0, net: 0 });
+    expect(summarizeBalances([0, -4000])).toEqual({ assets: 0, debts: 4000, net: -4000 });
   });
 });

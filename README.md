@@ -99,7 +99,7 @@ E-postaların gerçekten gönderilmesi için `.env.local` dosyasına bir SMTP he
 | `npm run format`       | Prettier ile tüm dosyaları biçimler                |
 | `npm run format:check` | Biçim hatalarını raporlar                          |
 | `npm run typecheck`    | TypeScript tip kontrolü yapar                      |
-| `npm test`             | Birim testlerini çalıştırır (Vitest)               |
+| `npm test`             | Birim ve veritabanı testleri (Docker gerekmez)     |
 | `npm run test:watch`   | Testleri değişiklikte yeniden çalıştırır           |
 | `npm run db:up`        | Yerel PostgreSQL'i Docker ile başlatır             |
 | `npm run db:down`      | Yerel veritabanını durdurur                        |
