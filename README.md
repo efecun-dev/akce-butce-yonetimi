@@ -81,6 +81,12 @@ npm run db:up
 
 Canlıya alırken aynı istemciye `https://alan-adin.com` ve `https://alan-adin.com/api/auth/callback/google` adreslerini de ekle. İki değişken boşsa Google ile giriş kapalı kalır, e-posta ve şifre girişi çalışmaya devam eder.
 
+### E-postayla davet (isteğe bağlı)
+
+Ayarlar › Üyeler bölümünden sahip ve yöneticiler bir e-posta adresini davet edebilir. Davet bağlantısı 7 gün geçerlidir ve yalnızca davet edilen adresle giriş yapan kişi tarafından kabul edilebilir.
+
+E-postaların gerçekten gönderilmesi için `.env.local` dosyasına bir SMTP hesabı yaz (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`). Bu ayarlar boşsa davet yine oluşturulur ve bağlantı ekranda kopyalanmak üzere gösterilir.
+
 ## Komutlar
 
 | Komut                  | Açıklama                                           |

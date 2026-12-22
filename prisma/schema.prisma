@@ -35,6 +35,7 @@ model User {
   accounts            Account[]
   memberships         Membership[]
   createdTransactions Transaction[]
+  sentInvitations     Invitation[]
 
   @@map("users")
 }
@@ -115,6 +116,7 @@ model Workspace {
   updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   memberships  Membership[]
+  invitations  Invitation[]
   accounts     FinanceAccount[]
   categories   Category[]
   transactions Transaction[]
@@ -150,6 +152,26 @@ model Membership {
   @@unique([workspaceId, userId])
   @@index([userId])
   @@map("memberships")
+}
+
+/// Bir e-posta adresine gönderilen alan daveti. Bağlantıdaki belirteç yalnızca özet (SHA-256) olarak saklanır.
+model Invitation {
+  id          String     @id @default(cuid())
+  workspaceId String     @map("workspace_id")
+  /// Küçük harfe çevrilmiş e-posta; daveti yalnızca bu adresle giriş yapan kişi kabul edebilir
+  email       String
+  role        MemberRole @default(MEMBER)
+  tokenHash   String     @unique @map("token_hash")
+  invitedById String?    @map("invited_by_id")
+  expiresAt   DateTime   @map("expires_at") @db.Timestamptz(3)
+  acceptedAt  DateTime?  @map("accepted_at") @db.Timestamptz(3)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User?     @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, email])
+  @@map("invitations")
 }
 
 // ---------------------------------------------------------------------------

@@ -1,15 +1,23 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui";
-import { can, memberRoles, roleInfo } from "@/lib/roles";
+import { formatDate } from "@/lib/format";
+import { listPendingInvitations } from "@/lib/invitations";
+import { assignableRoles, can, memberRoles, roleInfo } from "@/lib/roles";
 import { workspaceTypeInfo } from "@/lib/workspace-schema";
 import { getWorkspaceContext, listMembers } from "@/lib/workspaces";
+import { InviteForm } from "./invite-form";
 import { LeaveWorkspace } from "./leave-workspace";
 import { MembersList } from "./members-list";
+import { PendingInvitations } from "./pending-invitations";
 import { WorkspaceNameForm } from "./workspace-name-form";
 
 /** Ayarlar sayfasında etkin alanın bilgileri, üyeleri ve ayrılma bölümü */
 export async function WorkspaceSettings() {
   const { user, active } = await getWorkspaceContext();
-  const members = await listMembers(active.id);
+  const canManage = can(active.role, "members:manage");
+  const [members, invitations] = await Promise.all([
+    listMembers(active.id),
+    canManage ? listPendingInvitations(active.id) : Promise.resolve([]),
+  ]);
 
   return (
     <>
@@ -33,6 +41,20 @@ export async function WorkspaceSettings() {
             <CardDescription>{members.length} kişi bu alana erişebiliyor</CardDescription>
           </div>
         </CardHeader>
+        {canManage && (
+          <div className="border-line mb-4 flex flex-col gap-4 border-b pb-4">
+            <InviteForm roles={assignableRoles(active.role)} />
+            <PendingInvitations
+              invitations={invitations.map((i) => ({
+                id: i.id,
+                email: i.email,
+                role: i.role,
+                expiresLabel: formatDate(i.expiresAt, "long"),
+                invitedBy: i.invitedBy?.name ?? null,
+              }))}
+            />
+          </div>
+        )}
         <MembersList
           currentUserId={user.id}
           currentRole={active.role}
