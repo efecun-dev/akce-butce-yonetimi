@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ChevronDownIcon } from "@/components/icons";
 import { ThemeToggleButton } from "@/components/theme/theme-toggle";
+import { UserMenu } from "./user-menu";
 
 export function MobileHeader() {
   return (
@@ -18,6 +19,7 @@ export function MobileHeader() {
           Ev bütçesi
           <ChevronDownIcon className="text-muted" />
         </button>
+        <UserMenu variant="compact" />
       </div>
     </header>
   );

@@ -7,6 +7,7 @@ import { ChevronDownIcon } from "@/components/icons";
 import { ThemeToggleButton } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/cn";
 import { isActive, navItems } from "./nav-items";
+import { UserMenu } from "./user-menu";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -55,14 +56,8 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-auto flex items-center gap-3 rounded-md px-2 py-2">
-        <span className="bg-surface-2 flex size-9 items-center justify-center rounded-full text-sm font-semibold">
-          E
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="text-sm font-medium">Efe</span>
-          <span className="text-muted text-xs">Sahip</span>
-        </span>
+      <div className="mt-auto flex items-center gap-2">
+        <UserMenu />
         <ThemeToggleButton />
       </div>
     </aside>

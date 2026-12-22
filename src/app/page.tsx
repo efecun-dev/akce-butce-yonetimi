@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Giriş sayfası Aşama 3'te gelecek; şimdilik doğrudan özet paneline gider
+// Ana adres özet paneline gider; giriş yapılmamışsa proxy önce /giris'e yönlendirir
 export default function Home() {
   redirect("/panel");
 }
