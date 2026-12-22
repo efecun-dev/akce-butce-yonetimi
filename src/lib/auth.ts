@@ -57,6 +57,8 @@ function createAuth() {
       // Kimlikleri Prisma üretsin (@default(cuid())), diğer tablolarla aynı biçimde olsun
       database: { generateId: false },
     },
+    // Google dönüşündeki hatalar giriş sayfasında Türkçe gösterilir (/giris?error=…)
+    onAPIError: { errorURL: "/giris" },
     telemetry: { enabled: false },
     // nextCookies her zaman en sonda olmalı: server action'larda çerezleri yazar
     plugins: [nextCookies()],
