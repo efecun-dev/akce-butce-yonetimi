@@ -1,19 +1,41 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { listCategories, type CategoryNode } from "@/lib/categories";
+import { categoryKindInfo } from "@/lib/category-schema";
 import { can } from "@/lib/roles";
 import { workspaceTypeInfo } from "@/lib/workspace-schema";
 import { getWorkspaceContext } from "@/lib/workspaces";
 import { AddDefaultsButton } from "./add-defaults-button";
-import { CategoryBadge, categoryIcon } from "./category-icon";
+import { ArchivedCategories } from "./archived-categories";
+import type { ParentsByKind } from "./category-form";
+import { CategoryTree } from "./category-tree";
+import { NewCategoryButton } from "./new-category-button";
+
+async function getCategoryData() {
+  const { active } = await getWorkspaceContext();
+  const { income, expense, archived } = await listCategories(active.id);
+  const parents: ParentsByKind = { INCOME: income, EXPENSE: expense };
+  return {
+    active,
+    income,
+    expense,
+    archived,
+    parents,
+    canEdit: can(active.role, "settings:write"),
+  };
+}
+
+/** Yetkisi olana sayfa başlığındaki "Kategori ekle" düğmesi */
+export async function NewCategorySlot() {
+  const { parents, canEdit } = await getCategoryData();
+  return canEdit ? <NewCategoryButton parents={parents} /> : null;
+}
 
 /** Etkin alanın gelir ve gider kategorileri */
 export async function CategoriesView() {
-  const { active } = await getWorkspaceContext();
-  const { income, expense } = await listCategories(active.id);
+  const { active, income, expense, archived, parents, canEdit } = await getCategoryData();
 
-  if (income.length + expense.length === 0) {
+  if (income.length + expense.length + archived.length === 0) {
     const label = workspaceTypeInfo[active.type].label.toLocaleLowerCase("tr-TR");
-    const canEdit = can(active.role, "settings:write");
     return (
       <Card className="flex flex-col items-center gap-1 py-10 text-center">
         <p className="font-medium">Henüz kategori yok</p>
@@ -27,54 +49,45 @@ export async function CategoriesView() {
     );
   }
 
+  const cards = [
+    { title: categoryKindInfo.EXPENSE.plural, categories: expense },
+    { title: categoryKindInfo.INCOME.plural, categories: income },
+  ];
   return (
-    <div className="grid items-start gap-3 lg:grid-cols-2">
-      <CategoryCard title="Giderler" categories={expense} />
-      <CategoryCard title="Gelirler" categories={income} />
+    <div className="flex flex-col gap-3">
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {cards.map(({ title, categories }) => (
+          <Card key={title}>
+            <CardHeader>
+              <div>
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{countText(categories)}</CardDescription>
+              </div>
+            </CardHeader>
+            <CategoryTree categories={categories} parents={parents} canEdit={canEdit} />
+          </Card>
+        ))}
+      </div>
+
+      {archived.length > 0 && (
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Arşiv</CardTitle>
+              <CardDescription>Yeni işlemlerde seçilemez, geçmişi durur</CardDescription>
+            </div>
+          </CardHeader>
+          <ArchivedCategories categories={archived} canEdit={canEdit} />
+        </Card>
+      )}
     </div>
   );
 }
 
-function CategoryCard({ title, categories }: { title: string; categories: CategoryNode[] }) {
-  const childCount = categories.reduce((total, c) => total + c.children.length, 0);
-  return (
-    <Card>
-      <CardHeader>
-        <div>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>
-            {categories.length} kategori{childCount > 0 && `, ${childCount} alt kategori`}
-          </CardDescription>
-        </div>
-      </CardHeader>
-      <ul className="divide-line flex flex-col divide-y">
-        {categories.map((category) => (
-          <li key={category.id} className="flex gap-3 py-2 first:pt-0 last:pb-0">
-            <CategoryBadge icon={category.icon} color={category.color} />
-            <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-              <span className="truncate text-sm font-medium">{category.name}</span>
-              {category.children.length > 0 && (
-                <ul className="flex flex-wrap gap-1.5">
-                  {category.children.map((child) => {
-                    const Icon = categoryIcon(child.icon);
-                    return (
-                      <li
-                        key={child.id}
-                        className="border-line text-muted flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs"
-                      >
-                        <Icon aria-hidden="true" width={13} height={13} strokeWidth={1.8} />
-                        {child.name}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
+function countText(categories: CategoryNode[]) {
+  if (categories.length === 0) return "Henüz kategori yok";
+  const children = categories.reduce((total, c) => total + c.children.length, 0);
+  return `${categories.length} kategori${children > 0 ? `, ${children} alt kategori` : ""}`;
 }
 
 export function CategoriesSkeleton() {

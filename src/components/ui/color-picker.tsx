@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CheckIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
@@ -12,7 +13,7 @@ type ColorPickerProps = {
   error?: string;
 };
 
-/** Hazır renklerden seçim. Paletin dışındaki kayıtlı renk listeye eklenir, kaybolmaz. */
+/** Hazır renklerden seçim. Paletin dışındaki kayıtlı renk de listede durur. */
 export function ColorPicker({
   name,
   label,
@@ -22,9 +23,11 @@ export function ColorPicker({
   error,
 }: ColorPickerProps) {
   const same = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
-  const all = options.some((o) => same(o.value, value))
+  // Kayıtlı renk palette yoksa listeye eklenir; başka renk seçilince de geri dönülebilsin diye kalır
+  const [saved] = useState(value);
+  const all = options.some((o) => same(o.value, saved))
     ? options
-    : [...options, { value, label: "Şimdiki renk" }];
+    : [...options, { value: saved, label: "Şimdiki renk" }];
 
   return (
     <fieldset>

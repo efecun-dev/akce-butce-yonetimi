@@ -41,19 +41,6 @@ export const accountTypeInfo: Record<
   },
 };
 
-/** Hesap ve kategori renkleri (globals.css'teki grafik paletiyle aynı) */
-export const colorPalette = [
-  { value: "#6CA6F5", label: "Mavi" },
-  { value: "#5CC8D6", label: "Turkuaz" },
-  { value: "#3DDC97", label: "Yeşil" },
-  { value: "#F5C451", label: "Sarı" },
-  { value: "#F2A06B", label: "Turuncu" },
-  { value: "#F47C7C", label: "Kırmızı" },
-  { value: "#E58BC8", label: "Pembe" },
-  { value: "#A78BFA", label: "Mor" },
-  { value: "#7D838B", label: "Gri" },
-] as const;
-
 /** Decimal(14, 2) sınırı */
 const MAX_KURUS = 99_999_999_999_999;
 

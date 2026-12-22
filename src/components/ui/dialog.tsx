@@ -16,6 +16,7 @@ type DialogProps = {
 /**
  * Ekranın ortasında açılan pencere (tarayıcının <dialog> öğesi).
  * Odak içeride kalır, kapanınca açan düğmeye döner; Esc ve dışarı tıklama kapatır.
+ * Açılınca data-autofocus verilen alan, yoksa ilk düğme odaklanır.
  * İçerik yalnızca açıkken çizilir, böylece form her açılışta sıfırdan başlar.
  */
 export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
@@ -26,7 +27,10 @@ export function Dialog({ open, onClose, title, description, children, className 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

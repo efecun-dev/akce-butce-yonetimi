@@ -4,13 +4,9 @@ import { useActionState, useState } from "react";
 import { saveAccount, type AccountFormState } from "@/app/actions/accounts";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button, ColorPicker, Input, Select } from "@/components/ui";
-import {
-  accountTypeInfo,
-  accountTypes,
-  colorPalette,
-  type AccountTypeValue,
-} from "@/lib/account-schema";
+import { accountTypeInfo, accountTypes, type AccountTypeValue } from "@/lib/account-schema";
 import type { AccountSummary } from "@/lib/accounts";
+import { colorPalette } from "@/lib/palette";
 import { accountTypeIcon } from "./account-type-icon";
 
 const typeOptions = accountTypes.map((value) => {

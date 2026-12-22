@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultCategories } from "./default-categories";
+import { colorPalette, incomePalette } from "./palette";
 
 const sets = Object.entries(defaultCategories);
 
@@ -18,9 +19,14 @@ describe.each(sets)("%s varsayılan kategorileri", (_type, set) => {
     }
   });
 
-  it("adlar 40 karakteri geçmez, renkler #RRGGBB biçimindedir", () => {
+  it("renkler seçim paletinde bulunur", () => {
+    const values = (palette: typeof colorPalette) => palette.map((c) => c.value);
+    expect(values(incomePalette)).toEqual(expect.arrayContaining(set.income.map((c) => c.color)));
+    expect(values(colorPalette)).toEqual(expect.arrayContaining(set.expense.map((c) => c.color)));
+  });
+
+  it("adlar 40 karakteri geçmez", () => {
     for (const category of groups.flat()) {
-      expect(category.color).toMatch(/^#[0-9A-F]{6}$/);
       for (const { name } of [category, ...(category.children ?? [])]) {
         expect(name.length).toBeLessThanOrEqual(40);
       }
