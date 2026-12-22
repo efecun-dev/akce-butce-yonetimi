@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Ayarlar" description="Çalışma alanı, üyeler ve tercihler" />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <Suspense fallback={<WorkspaceSettingsSkeleton />}>
           <WorkspaceSettings />
         </Suspense>

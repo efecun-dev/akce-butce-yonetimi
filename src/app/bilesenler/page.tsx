@@ -22,10 +22,10 @@ const kategoriler = [
 
 export default function BilesenlerPage() {
   return (
-    <main className="flex flex-col gap-8 px-4 py-6 md:px-6">
+    <main className="flex flex-col gap-4 px-4 py-5 md:px-6">
       <header className="flex flex-col gap-2">
-        <Logo size={40} />
-        <h1 className="font-display text-3xl font-bold tracking-tight">Bileşenler</h1>
+        <Logo size={28} />
+        <h1 className="font-display text-xl font-bold tracking-tight">Bileşenler</h1>
         <p className="text-muted">
           Tasarım sisteminin temel parçaları. Geliştirme için önizleme sayfası.
         </p>

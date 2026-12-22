@@ -28,9 +28,9 @@ export default function PanelPage() {
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {ozet.map((k) => (
-          <Card key={k.label} className="p-4">
+          <Card key={k.label} className="p-3.5">
             <CardDescription>{k.label}</CardDescription>
-            <Amount value={k.value} tone={k.tone} className="text-amount mt-1 block" />
+            <Amount value={k.value} tone={k.tone} className="text-amount mt-0.5 block" />
             {k.label !== "Gelir" && (
               <p className="text-muted mt-1 text-xs">Gelirin {formatShare(k.value, gelir)}</p>
             )}

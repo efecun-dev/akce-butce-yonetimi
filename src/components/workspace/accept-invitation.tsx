@@ -17,7 +17,6 @@ export function AcceptInvitation({ token }: { token: string }) {
     <div className="flex flex-col gap-3">
       <FormAlert message={error} />
       <Button
-        size="lg"
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
@@ -30,7 +29,7 @@ export function AcceptInvitation({ token }: { token: string }) {
       </Button>
       <Link
         href="/panel"
-        className="text-muted hover:text-text flex h-10 items-center justify-center text-sm font-semibold transition"
+        className="text-muted hover:text-text h-control flex items-center justify-center text-sm font-semibold transition"
       >
         Şimdi değil
       </Link>
@@ -44,7 +43,6 @@ export function SwitchAccountButton({ token }: { token: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <Button
-      size="lg"
       disabled={pending}
       onClick={() =>
         startTransition(async () => {

@@ -47,10 +47,16 @@ export function UserMenu({ variant = "sidebar" }: { variant?: "sidebar" | "compa
   if (isPending) {
     return (
       <div
-        className={cn("flex items-center gap-3", variant === "sidebar" && "px-2 py-2")}
+        className={cn("flex items-center gap-2.5", variant === "sidebar" && "px-1.5 py-1.5")}
         aria-hidden="true"
       >
-        <span className="bg-surface-2 size-9 animate-pulse rounded-full" />
+        <span
+          className="bg-surface-2 animate-pulse rounded-full"
+          style={{
+            width: variant === "sidebar" ? 30 : 28,
+            height: variant === "sidebar" ? 30 : 28,
+          }}
+        />
         {variant === "sidebar" && (
           <span className="flex flex-1 flex-col gap-1.5">
             <span className="bg-surface-2 h-3 w-24 animate-pulse rounded" />
@@ -70,11 +76,11 @@ export function UserMenu({ variant = "sidebar" }: { variant?: "sidebar" | "compa
         aria-controls={menuId}
         aria-label={variant === "compact" ? "Hesap menüsü" : undefined}
         className={cn(
-          "focus-visible:outline-primary flex items-center gap-3 rounded-md text-left transition focus-visible:outline-2",
-          variant === "sidebar" ? "hover:bg-surface w-full px-2 py-2" : "rounded-full",
+          "focus-visible:outline-primary flex items-center gap-2.5 rounded-md text-left transition focus-visible:outline-2",
+          variant === "sidebar" ? "hover:bg-surface w-full px-1.5 py-1.5" : "rounded-full",
         )}
       >
-        <Avatar name={user?.name} image={user?.image} size={variant === "sidebar" ? 36 : 32} />
+        <Avatar name={user?.name} image={user?.image} size={variant === "sidebar" ? 30 : 28} />
         {variant === "sidebar" && (
           <span className="flex min-w-0 flex-1 flex-col leading-tight">
             <span className="truncate text-sm font-medium">{user?.name}</span>
@@ -102,9 +108,9 @@ export function UserMenu({ variant = "sidebar" }: { variant?: "sidebar" | "compa
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="text-text hover:bg-surface-2 flex h-10 w-full items-center gap-2.5 rounded px-2.5 text-sm font-medium transition"
+            className="text-text hover:bg-surface-2 h-control flex w-full items-center gap-2.5 rounded px-2.5 text-sm font-medium transition"
           >
-            <LogOutIcon width={18} height={18} className="text-muted" />
+            <LogOutIcon width={16} height={16} className="text-muted" />
             {signingOut ? "Çıkış yapılıyor…" : "Çıkış yap"}
           </button>
         </div>

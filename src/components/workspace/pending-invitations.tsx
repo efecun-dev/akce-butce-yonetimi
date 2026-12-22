@@ -34,7 +34,7 @@ function InvitationItem({ invitation }: { invitation: PendingInvitation }) {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <li className={cn("flex flex-col gap-1 py-2.5", pending && "opacity-60")}>
+    <li className={cn("flex flex-col gap-1 py-2", pending && "opacity-60")}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate text-sm font-medium">{invitation.email}</span>

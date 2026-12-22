@@ -10,7 +10,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar workspaceSwitcher={<WorkspaceSwitcherSlot />} />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader workspaceSwitcher={<WorkspaceSwitcherSlot variant="compact" />} />
-        <main className="w-full flex-1 px-4 pt-5 pb-24 md:px-6 md:pt-6 md:pb-8">{children}</main>
+        <main className="w-full flex-1 px-4 pt-4 pb-20 md:px-6 md:pt-5 md:pb-8">{children}</main>
       </div>
       <MobileNav />
     </div>

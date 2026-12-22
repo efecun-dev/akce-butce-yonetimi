@@ -74,8 +74,8 @@ export function WorkspaceSwitcher({ workspaces, activeId, variant = "sidebar" }:
         className={cn(
           "border-line bg-surface hover:bg-surface-2 focus-visible:outline-primary flex items-center border text-left transition focus-visible:outline-2",
           variant === "sidebar"
-            ? "h-12 w-full justify-between gap-3 rounded-md px-3"
-            : "h-9 max-w-[11rem] gap-1.5 rounded-full px-3",
+            ? "h-11 w-full justify-between gap-2 rounded-md px-2.5"
+            : "h-8 max-w-[11rem] gap-1.5 rounded-full px-3",
           pending && "opacity-60",
         )}
       >
@@ -118,7 +118,7 @@ export function WorkspaceSwitcher({ workspaces, activeId, variant = "sidebar" }:
                     onClick={() => select(w.id)}
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
-                      "hover:bg-surface-2 flex min-h-10 w-full items-center gap-2.5 rounded px-2.5 py-1.5 text-left text-sm transition",
+                      "hover:bg-surface-2 flex min-h-9 w-full items-center gap-2.5 rounded px-2.5 py-1.5 text-left text-sm transition",
                       isActive && "bg-surface-2",
                     )}
                   >
@@ -141,7 +141,7 @@ export function WorkspaceSwitcher({ workspaces, activeId, variant = "sidebar" }:
             <Link
               href="/alan/yeni"
               onClick={() => setOpen(false)}
-              className="text-text hover:bg-surface-2 flex h-10 items-center gap-2.5 rounded px-2.5 text-sm font-medium transition"
+              className="text-text hover:bg-surface-2 h-control flex items-center gap-2.5 rounded px-2.5 text-sm font-medium transition"
             >
               <PlusIcon className="text-muted" width={18} height={18} />
               Yeni çalışma alanı
@@ -164,7 +164,7 @@ export function WorkspaceSwitcherSkeleton({
       aria-hidden="true"
       className={cn(
         "bg-surface-2 animate-pulse",
-        variant === "sidebar" ? "h-12 w-full rounded-md" : "h-9 w-28 rounded-full",
+        variant === "sidebar" ? "h-11 w-full rounded-md" : "h-8 w-28 rounded-full",
       )}
     />
   );

@@ -27,7 +27,7 @@ export function WorkspaceNameForm({ name, canEdit }: { name: string; canEdit: bo
         className="flex-1"
       />
       {canEdit && (
-        <div className="flex items-center gap-3 sm:pt-[1.625rem]">
+        <div className="sm:pt-field-label flex items-center gap-3">
           <Button type="submit" variant="secondary" disabled={pending}>
             {pending ? "Kaydediliyor…" : "Kaydet"}
           </Button>

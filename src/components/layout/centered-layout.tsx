@@ -6,16 +6,16 @@ import { ThemeToggleButton } from "@/components/theme/theme-toggle";
 /** Giriş, kayıt ve kurulum sayfalarının ortak yerleşimi: üstte logo, ortada tek kart */
 export function CenteredLayout({
   children,
-  maxWidth = 400,
+  maxWidth = 360,
 }: {
   children: ReactNode;
   maxWidth?: number;
 }) {
   return (
     <div className="bg-bg flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between px-4 py-4 md:px-6">
+      <header className="flex items-center justify-between px-4 py-3 md:px-6">
         <Link href="/" aria-label="Akçe ana sayfa" className="rounded-md">
-          <Logo size={32} />
+          <Logo size={26} />
         </Link>
         <ThemeToggleButton />
       </header>

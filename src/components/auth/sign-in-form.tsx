@@ -43,7 +43,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
   const signUpHref = next === "/panel" ? "/kayit" : `/kayit?sonra=${encodeURIComponent(next)}`;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <FormAlert message={error} />
 
       {googleEnabled && (
@@ -53,7 +53,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
         </>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <Input
           id="email"
           name="email"
@@ -72,7 +72,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
           autoComplete="current-password"
           required
         />
-        <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
+        <Button type="submit" className="mt-1 w-full" disabled={pending}>
           {pending ? "Giriş yapılıyor…" : "Giriş yap"}
         </Button>
       </form>

@@ -35,10 +35,10 @@ export function Avatar({ name, image, size, className }: AvatarProps) {
   return (
     <span
       className={cn(
-        "bg-surface-2 flex shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+        "bg-surface-2 flex shrink-0 items-center justify-center rounded-full font-semibold",
         className,
       )}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }}
       aria-hidden="true"
     >
       {initials(name)}

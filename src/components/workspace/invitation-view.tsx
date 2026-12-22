@@ -10,7 +10,7 @@ import { AcceptInvitation, SwitchAccountButton } from "./accept-invitation";
 const panelLink = (
   <Link
     href="/panel"
-    className="border-line bg-surface hover:bg-surface-2 flex h-11 items-center justify-center rounded-md border px-4 text-sm font-semibold transition"
+    className="border-line bg-surface hover:bg-surface-2 h-control flex items-center justify-center rounded-md border px-3.5 text-sm font-semibold transition"
   >
     Panele git
   </Link>

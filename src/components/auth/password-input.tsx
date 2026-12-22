@@ -25,7 +25,7 @@ export function PasswordInput({ id, label, hint, error, className, ...props }: P
           type={visible ? "text" : "password"}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, hint, error)}
-          className={cn(controlClass, "pr-11")}
+          className={cn(controlClass, "pr-9")}
           {...props}
         />
         <button
@@ -33,9 +33,9 @@ export function PasswordInput({ id, label, hint, error, className, ...props }: P
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"}
           aria-pressed={visible}
-          className="text-muted hover:text-text focus-visible:outline-primary absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md focus-visible:outline-2"
+          className="text-muted hover:text-text focus-visible:outline-primary absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-md focus-visible:outline-2"
         >
-          <Icon width={18} height={18} />
+          <Icon width={16} height={16} />
         </button>
       </div>
     </Field>

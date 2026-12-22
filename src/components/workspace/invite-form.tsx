@@ -43,7 +43,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
           error={state.errors?.role}
           className="sm:w-40"
         />
-        <div className="sm:pt-[1.625rem]">
+        <div className="sm:pt-field-label">
           <Button type="submit" disabled={pending} className="w-full sm:w-auto">
             {pending ? "Gönderiliyor…" : "Davet et"}
           </Button>
@@ -55,7 +55,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
       {state.sent && (
         <div
           role="status"
-          className="border-line bg-surface-2 flex flex-col gap-2 rounded-md border px-3 py-2.5 text-sm"
+          className="border-line bg-surface-2 flex flex-col gap-2 rounded-md border px-2.5 py-2 text-sm"
         >
           <p>
             {state.sent.emailed ? (
@@ -75,7 +75,7 @@ export function InviteForm({ roles }: { roles: Role[] }) {
               aria-label="Davet bağlantısı"
               value={state.sent.link}
               onFocus={(e) => e.currentTarget.select()}
-              className="border-line bg-surface text-muted h-9 min-w-0 flex-1 rounded-md border px-2.5 font-mono text-xs"
+              className="border-line bg-surface text-muted h-control-sm min-w-0 flex-1 rounded-md border px-2.5 font-mono text-xs"
             />
             <Button size="sm" variant="secondary" onClick={() => copy(state.sent!.link)}>
               {copied ? "Kopyalandı" : "Kopyala"}

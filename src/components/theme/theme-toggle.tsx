@@ -31,12 +31,12 @@ export function ThemeToggleButton({ className }: { className?: string }) {
       aria-label={`Tema: ${current.label}. ${next.label} temaya geç`}
       title={`Tema: ${current.label}`}
       className={cn(
-        "border-line bg-surface text-muted hover:bg-surface-2 hover:text-text flex size-9 shrink-0 items-center justify-center rounded-md border transition",
+        "border-line bg-surface text-muted hover:bg-surface-2 hover:text-text flex size-8 shrink-0 items-center justify-center rounded-md border transition",
         "focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2",
         className,
       )}
     >
-      <Icon width={18} height={18} />
+      <Icon width={16} height={16} />
     </button>
   );
 }
@@ -49,7 +49,7 @@ export function ThemeSegmented() {
     <div
       role="radiogroup"
       aria-label="Tema"
-      className="border-line bg-surface inline-flex rounded-md border p-1"
+      className="border-line bg-surface inline-flex rounded-md border p-0.5"
     >
       {options.map(({ value, label, icon: Icon }) => {
         const selected = preference === value;
@@ -61,7 +61,7 @@ export function ThemeSegmented() {
             aria-checked={selected}
             onClick={() => setThemePreference(value)}
             className={cn(
-              "flex h-9 items-center gap-2 rounded-sm px-3 text-sm font-medium transition",
+              "h-control-sm flex items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition",
               "focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-1",
               selected ? "bg-surface-2 text-text" : "text-muted hover:text-text",
             )}

@@ -83,7 +83,7 @@ export async function WorkspaceSettings() {
 export function WorkspaceSettingsSkeleton() {
   return (
     <>
-      {[140, 220, 96].map((h) => (
+      {[118, 200, 88].map((h) => (
         <div
           key={h}
           aria-hidden="true"

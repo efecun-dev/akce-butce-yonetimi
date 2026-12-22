@@ -55,9 +55,9 @@ function MemberItem({
   }
 
   return (
-    <li className={cn("flex flex-col gap-2 py-3 first:pt-0 last:pb-0", pending && "opacity-60")}>
+    <li className={cn("flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0", pending && "opacity-60")}>
       <div className="flex flex-wrap items-center gap-3">
-        <Avatar name={member.user.name} image={member.user.image} size={36} />
+        <Avatar name={member.user.name} image={member.user.image} size={30} />
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="flex items-center gap-2 text-sm font-medium">
             <span className="truncate">{member.user.name}</span>
@@ -74,7 +74,7 @@ function MemberItem({
                 value={member.role}
                 disabled={pending}
                 onChange={(e) => run(() => changeMemberRole(member.id, e.target.value))}
-                className="border-line bg-surface-2 hover:bg-surface focus-visible:outline-primary h-9 appearance-none rounded-md border pr-8 pl-3 text-sm font-medium transition focus-visible:outline-2"
+                className="border-line bg-surface-2 hover:bg-surface focus-visible:outline-primary h-control-sm appearance-none rounded-md border pr-7 pl-2.5 text-xs font-medium transition focus-visible:outline-2"
               >
                 {options.map((role) => (
                   <option key={role} value={role}>
@@ -85,7 +85,7 @@ function MemberItem({
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                className="text-muted pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+                className="text-muted pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"

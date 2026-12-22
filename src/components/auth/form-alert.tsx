@@ -4,7 +4,7 @@ export function FormAlert({ message }: { message: string | null }) {
   return (
     <div
       role="alert"
-      className="border-error/40 bg-error/10 text-error rounded-md border px-3 py-2.5 text-sm"
+      className="border-error/40 bg-error/10 text-error rounded-md border px-2.5 py-2 text-sm"
     >
       {message}
     </div>

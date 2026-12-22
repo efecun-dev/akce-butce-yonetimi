@@ -13,14 +13,14 @@ export function Sidebar({ workspaceSwitcher }: { workspaceSwitcher: ReactNode })
   const pathname = usePathname();
 
   return (
-    <aside className="border-line bg-bg sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r px-4 py-5 md:flex">
+    <aside className="border-line bg-bg sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-4 border-r px-3 py-4 md:flex">
       <Link href="/panel" className="px-2" aria-label="Akçe ana sayfa">
-        <Logo size={28} />
+        <Logo size={24} />
       </Link>
 
       {workspaceSwitcher}
 
-      <nav aria-label="Ana menü" className="flex flex-col gap-1">
+      <nav aria-label="Ana menü" className="flex flex-col gap-0.5">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
@@ -29,17 +29,17 @@ export function Sidebar({ workspaceSwitcher }: { workspaceSwitcher: ReactNode })
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition",
+                "h-control relative flex items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition",
                 active ? "bg-surface-2 text-text" : "text-muted hover:bg-surface hover:text-text",
               )}
             >
               {active && (
                 <span
                   aria-hidden="true"
-                  className="bg-primary absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-full"
+                  className="bg-primary absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full"
                 />
               )}
-              <Icon />
+              <Icon width={18} height={18} />
               {label}
             </Link>
           );

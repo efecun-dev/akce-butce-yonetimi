@@ -32,7 +32,7 @@ export function Field({ id, label, hint, error, className, children }: FieldProp
 }
 
 export const controlClass = cn(
-  "h-11 w-full rounded-md border border-line bg-surface px-3 text-sm text-text",
+  "h-control w-full rounded-md border border-line bg-surface px-2.5 text-sm text-text",
   "placeholder:text-muted/70 transition",
   "focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary/40",
   "disabled:cursor-not-allowed disabled:opacity-50",

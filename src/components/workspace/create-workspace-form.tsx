@@ -30,7 +30,7 @@ export function CreateWorkspaceForm() {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={formAction} className="flex flex-col gap-4">
       <FormAlert message={state.errors?.form ?? null} />
 
       <fieldset className="flex flex-col gap-2">
@@ -44,7 +44,7 @@ export function CreateWorkspaceForm() {
               <label
                 key={value}
                 className={cn(
-                  "border-line bg-surface hover:bg-surface-2 flex cursor-pointer gap-3 rounded-md border p-3.5 transition",
+                  "border-line bg-surface hover:bg-surface-2 flex cursor-pointer gap-2.5 rounded-md border p-3 transition",
                   "has-[:focus-visible]:outline-primary has-[:focus-visible]:outline-2",
                   checked && "border-primary bg-surface-2",
                 )}
@@ -59,8 +59,8 @@ export function CreateWorkspaceForm() {
                 />
                 <Icon
                   className={cn("mt-0.5 shrink-0", checked ? "text-primary" : "text-muted")}
-                  width={22}
-                  height={22}
+                  width={18}
+                  height={18}
                 />
                 <span className="flex flex-col gap-0.5">
                   <span className="text-sm font-semibold">{info.label}</span>
@@ -91,11 +91,11 @@ export function CreateWorkspaceForm() {
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Link
           href="/panel"
-          className="text-muted hover:text-text flex h-12 items-center justify-center rounded-md px-4 text-sm font-semibold transition"
+          className="text-muted hover:text-text h-control flex items-center justify-center rounded-md px-3.5 text-sm font-semibold transition"
         >
           Vazgeç
         </Link>
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" disabled={pending}>
           {pending ? "Oluşturuluyor…" : "Alanı oluştur"}
         </Button>
       </div>

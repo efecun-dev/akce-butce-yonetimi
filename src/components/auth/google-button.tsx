@@ -34,13 +34,7 @@ export function GoogleButton({
   }
 
   return (
-    <Button
-      variant="secondary"
-      size="lg"
-      className="w-full"
-      onClick={handleClick}
-      disabled={pending}
-    >
+    <Button variant="secondary" className="w-full" onClick={handleClick} disabled={pending}>
       <GoogleIcon />
       {pending ? "Google'a yönlendiriliyor…" : label}
     </Button>

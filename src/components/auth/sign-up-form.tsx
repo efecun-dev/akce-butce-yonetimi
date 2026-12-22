@@ -50,7 +50,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
   const signInHref = next === "/panel" ? "/giris" : `/giris?sonra=${encodeURIComponent(next)}`;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <FormAlert message={error} />
 
       {googleEnabled && (
@@ -60,7 +60,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
         </>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <Input
           id="name"
           name="name"
@@ -91,7 +91,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
           maxLength={128}
           required
         />
-        <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
+        <Button type="submit" className="mt-1 w-full" disabled={pending}>
           {pending ? "Hesap oluşturuluyor…" : "Hesap oluştur"}
         </Button>
       </form>
