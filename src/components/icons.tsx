@@ -120,3 +120,32 @@ export const LogOutIcon = (p: IconProps) => (
     <path d="M21 12H9" />
   </Base>
 );
+
+export const CheckIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Base>
+);
+
+export const PlusIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Base>
+);
+
+/** Aile alanı */
+export const HomeHeartIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+    <path d="M12 17.5s-3-1.8-3-3.8a1.7 1.7 0 0 1 3-1.1 1.7 1.7 0 0 1 3 1.1c0 2-3 3.8-3 3.8z" />
+  </Base>
+);
+
+/** Şirket alanı */
+export const BuildingIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16" />
+    <path d="M15 9h4a1 1 0 0 1 1 1v11" />
+    <path d="M3 21h18M8 8h3M8 12h3M8 16h3" />
+  </Base>
+);

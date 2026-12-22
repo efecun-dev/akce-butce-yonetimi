@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { ChevronDownIcon } from "@/components/icons";
 import { ThemeToggleButton } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/cn";
 import { isActive, navItems } from "./nav-items";
 import { UserMenu } from "./user-menu";
 
-export function Sidebar() {
+export function Sidebar({ workspaceSwitcher }: { workspaceSwitcher: ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -18,17 +18,7 @@ export function Sidebar() {
         <Logo size={28} />
       </Link>
 
-      {/* Çalışma alanı seçici: Aşama 3'te gerçek alanlara bağlanacak */}
-      <button
-        type="button"
-        className="border-line bg-surface hover:bg-surface-2 flex h-11 items-center justify-between rounded-md border px-3 text-left text-sm transition"
-      >
-        <span className="flex flex-col leading-tight">
-          <span className="text-muted text-xs">Çalışma alanı</span>
-          <span className="font-medium">Ev bütçesi</span>
-        </span>
-        <ChevronDownIcon className="text-muted" />
-      </button>
+      {workspaceSwitcher}
 
       <nav aria-label="Ana menü" className="flex flex-col gap-1">
         {navItems.map(({ href, label, icon: Icon }) => {
