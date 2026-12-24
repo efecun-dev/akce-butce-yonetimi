@@ -134,6 +134,11 @@ function NoTransactions({ canAdd }: { canAdd: boolean }) {
           ? "İlk gelirini ya da giderini “İşlem ekle” düğmesiyle gir; burada gün gün listelenecek."
           : "Alanın üyeleri işlem girdikçe burada görünecek."}
       </p>
+      {canAdd && (
+        <Link href="/islemler/ice-aktar" className={buttonClass({ variant: "secondary" }, "mt-3")}>
+          Banka ekstresinden aktar
+        </Link>
+      )}
     </Card>
   );
 }

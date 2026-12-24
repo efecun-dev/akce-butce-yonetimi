@@ -5,6 +5,8 @@ import { cn } from "@/lib/cn";
 
 type CheckboxProps = {
   label: string;
+  /** Etiket yalnızca ekran okuyucuya okunur; satır başındaki kutular için */
+  hideLabel?: boolean;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   name?: string;
@@ -12,7 +14,14 @@ type CheckboxProps = {
 };
 
 /** Etiketli onay kutusu */
-export function Checkbox({ label, checked, onCheckedChange, name, className }: CheckboxProps) {
+export function Checkbox({
+  label,
+  hideLabel,
+  checked,
+  onCheckedChange,
+  name,
+  className,
+}: CheckboxProps) {
   return (
     <label
       className={cn("min-h-control-sm flex cursor-pointer items-center gap-2 text-sm", className)}
@@ -34,7 +43,7 @@ export function Checkbox({ label, checked, onCheckedChange, name, className }: C
       >
         {checked && <CheckIcon width={12} height={12} strokeWidth={3} />}
       </span>
-      {label}
+      {hideLabel ? <span className="sr-only">{label}</span> : label}
     </label>
   );
 }

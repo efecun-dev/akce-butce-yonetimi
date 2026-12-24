@@ -254,3 +254,10 @@ export const TransferIcon = (p: IconProps) => (
     <path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4" />
   </Base>
 );
+
+/** Dosyadan içe aktarma */
+export const ImportIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" />
+  </Base>
+);

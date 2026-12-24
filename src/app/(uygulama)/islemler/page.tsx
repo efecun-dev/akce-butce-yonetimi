@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { RepeatIcon } from "@/components/icons";
+import { ImportIcon, RepeatIcon } from "@/components/icons";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   TransactionsSkeleton,
@@ -18,10 +18,17 @@ export default function Page({ searchParams }: PageProps<"/islemler">) {
         title="İşlemler"
         description="Gelir, gider ve transferler"
         actions={
-          <Link href="/islemler/tekrarlayan" className={buttonClass({ variant: "secondary" })}>
-            <RepeatIcon width={16} height={16} />
-            Tekrarlayanlar
-          </Link>
+          <>
+            <Link href="/islemler/ice-aktar" className={buttonClass({ variant: "secondary" })}>
+              <ImportIcon width={16} height={16} />
+              {/* Dar ekranda iki düğme başlığı sıkıştırmasın */}
+              <span className="sr-only sm:not-sr-only">İçe aktar</span>
+            </Link>
+            <Link href="/islemler/tekrarlayan" className={buttonClass({ variant: "secondary" })}>
+              <RepeatIcon width={16} height={16} />
+              Tekrarlayanlar
+            </Link>
+          </>
         }
       />
       <Suspense fallback={<TransactionsSkeleton />}>
