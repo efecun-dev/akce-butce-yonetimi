@@ -35,9 +35,10 @@ export async function TransactionsView({ searchParams }: TransactionsViewProps) 
     listTransactions(active.id, filters),
   ]);
 
+  const canWrite = can(active.role, "transactions:write");
   const isFiltered = countFilters(filters) > 0 || filters.search !== "";
   if (result.count === 0 && !isFiltered) {
-    return <NoTransactions canAdd={can(active.role, "transactions:write")} />;
+    return <NoTransactions canAdd={canWrite} />;
   }
 
   return (
@@ -61,7 +62,7 @@ export async function TransactionsView({ searchParams }: TransactionsViewProps) 
           <Totals result={result} type={filters.type} />
         </div>
         {result.count > 0 ? (
-          <TransactionList transactions={result.items} />
+          <TransactionList transactions={result.items} options={options} canEdit={canWrite} />
         ) : (
           <p className="text-muted py-8 text-center text-sm">
             Aramana ve filtrelere uyan işlem yok.

@@ -29,6 +29,7 @@ import {
 } from "@/lib/transaction-filters";
 import type { FilterOptions } from "@/lib/transaction-list";
 import { maxDate, MIN_DATE } from "@/lib/transaction-schema";
+import { withArchiveLabel } from "./archive-label";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -41,7 +42,6 @@ const typeOptions: SelectOption[] = [
   ...Object.values(typeParams).map(({ value, label }) => ({ value, label })),
 ];
 const kindLabels = { EXPENSE: "Giderler", INCOME: "Gelirler" };
-const archivable = (name: string, isArchived: boolean) => (isArchived ? `${name} (arşiv)` : name);
 
 type TransactionFilterBarProps = {
   /** Adresten okunan, sunucunun uyguladığı filtreler */
@@ -128,7 +128,7 @@ export function TransactionFilterBar({ filters, options, children }: Transaction
       const Icon = accountTypeIcon[a.type];
       return {
         value: a.id,
-        label: archivable(a.name, a.isArchived),
+        label: withArchiveLabel(a),
         icon: <Icon width={16} height={16} className="text-muted shrink-0" />,
       };
     }),
@@ -139,7 +139,7 @@ export function TransactionFilterBar({ filters, options, children }: Transaction
       .filter((c) => !current.type || c.kind === current.type)
       .map((c) => ({
         value: c.id,
-        label: archivable(c.name, c.isArchived),
+        label: withArchiveLabel(c),
         parentLabel: c.parentName ?? undefined,
         group: current.type ? undefined : kindLabels[c.kind],
         icon: <CategoryIcon name={c.icon} size={16} color={c.color} />,

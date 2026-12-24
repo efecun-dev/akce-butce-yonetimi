@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
-import { addEntry, type EntryFormState } from "@/app/actions/transactions";
+import { addEntry, editEntry, type EntryFormState } from "@/app/actions/transactions";
 import { accountTypeIcon } from "@/components/accounts/account-type-icon";
 import { FormAlert } from "@/components/auth/form-alert";
 import { CategoryIcon } from "@/components/categories/category-icon";
 import { Button, Checkbox, DatePicker, Input, Segmented, Select, useToast } from "@/components/ui";
-import { todayKey } from "@/lib/calendar";
+import { todayKey, type DateKey } from "@/lib/calendar";
 import { formatMoney, parseMoney } from "@/lib/format";
 import {
   entryTypeInfo,
@@ -18,36 +18,61 @@ import {
   type EntryType,
 } from "@/lib/transaction-schema";
 import type { EntryFormData } from "@/lib/transactions";
+import { DeleteConfirm } from "./delete-confirm";
 
 const typeOptions = entryTypes.map((value) => ({ value, label: entryTypeInfo[value].label }));
 
-type EntryFormProps = { data: EntryFormData; onDone: () => void };
+/** Düzenlenen işlemin formdaki karşılığı */
+export type EditedEntry = {
+  id: string;
+  type: EntryType;
+  /** "250.00" */
+  amount: string;
+  date: DateKey;
+  accountId: string;
+  categoryId: string;
+  note: string | null;
+};
 
-/** Gelir ve gider ekleme formu. Tutar ve kategori dışında her alan dolu açılır. */
-export function EntryForm({ data, onDone }: EntryFormProps) {
+type EntryFormProps = {
+  data: EntryFormData;
+  /** Verilirse form bu işlemi düzenler, verilmezse yeni işlem ekler */
+  entry?: EditedEntry;
+  onDone: () => void;
+};
+
+/** Gelir ve gider formu. Eklerken tutar ve kategori dışında her alan dolu açılır. */
+export function EntryForm({ data, entry, onDone }: EntryFormProps) {
   const toast = useToast();
   const amountRef = useRef<HTMLInputElement>(null);
-  const [type, setType] = useState<EntryType>("EXPENSE");
-  const [amount, setAmount] = useState("");
+  const [type, setType] = useState<EntryType>(entry?.type ?? "EXPENSE");
+  const [amount, setAmount] = useState(entry ? formatAmountText(entry.amount) : "");
   // Türler arasında gidip gelince önceki seçim kaybolmasın
   const [categoryIds, setCategoryIds] = useState<Record<EntryType, string>>({
     EXPENSE: "",
     INCOME: "",
+    ...(entry && { [entry.type]: entry.categoryId }),
   });
-  const [accountId, setAccountId] = useState(data.defaultAccountId ?? "");
-  const [date, setDate] = useState(todayKey);
-  const [note, setNote] = useState("");
+  const [accountId, setAccountId] = useState(entry?.accountId ?? data.defaultAccountId ?? "");
+  const [date, setDate] = useState(() => entry?.date ?? todayKey());
+  const [note, setNote] = useState(entry?.note ?? "");
   const [addAnother, setAddAnother] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const categories = data.categories[type];
   const categoryId = categoryIds[type];
 
   const [state, formAction, pending] = useActionState<EntryFormState, FormData>(
     async (prev, formData) => {
-      const next = await addEntry(prev, formData);
+      const next = await (entry ? editEntry(entry.id, prev, formData) : addEntry(prev, formData));
       if (!next.ok) {
         setSaved(null);
+        return next;
+      }
+      if (entry) {
+        toast("Değişiklikler kaydedildi");
+        onDone();
         return next;
       }
       const category = categories.find((c) => c.id === categoryId);
@@ -85,7 +110,8 @@ export function EntryForm({ data, onDone }: EntryFormProps) {
         id="entry-amount"
         name="amount"
         label="Tutar (₺)"
-        data-autofocus
+        // Düzenlerken çoğu zaman yalnızca bakılır; telefonda klavye açılmasın
+        data-autofocus={entry ? undefined : true}
         placeholder="0,00"
         inputMode="decimal"
         autoComplete="off"
@@ -171,20 +197,34 @@ export function EntryForm({ data, onDone }: EntryFormProps) {
       <p role="status" className="text-income text-sm empty:hidden">
         {saved}
       </p>
-      <div className="mt-1 flex items-center justify-end gap-2">
-        <Checkbox
-          label="Peş peşe ekle"
-          checked={addAnother}
-          onCheckedChange={setAddAnother}
-          className="mr-auto"
-        />
-        <Button variant="ghost" onClick={onDone}>
-          {saved ? "Kapat" : "Vazgeç"}
-        </Button>
-        <Button type="submit" disabled={pending || categories.length === 0}>
-          {pending ? "Kaydediliyor…" : "Kaydet"}
-        </Button>
-      </div>
+      {entry && confirming ? (
+        <DeleteConfirm id={entry.id} onCancel={() => setConfirming(false)} onDone={onDone} />
+      ) : (
+        <div className="mt-1 flex items-center justify-end gap-2">
+          {entry ? (
+            <Button
+              variant="ghost"
+              onClick={() => setConfirming(true)}
+              className="text-error mr-auto"
+            >
+              Sil
+            </Button>
+          ) : (
+            <Checkbox
+              label="Peş peşe ekle"
+              checked={addAnother}
+              onCheckedChange={setAddAnother}
+              className="mr-auto"
+            />
+          )}
+          <Button variant="ghost" onClick={onDone}>
+            {saved ? "Kapat" : "Vazgeç"}
+          </Button>
+          <Button type="submit" disabled={pending || categories.length === 0}>
+            {pending ? "Kaydediliyor…" : "Kaydet"}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

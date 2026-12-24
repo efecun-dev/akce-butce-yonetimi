@@ -86,11 +86,17 @@ describe("listTransactions", () => {
       amount: "1000.00",
       date: "2026-12-01",
       note: "Cüzdana",
+      accountId: "banka",
       accountName: "Vadesiz",
       toAccountName: "Nakit",
       category: null,
     });
-    expect(result.items[2].category).toEqual({ name: "Işık", icon: null, color: null });
+    expect(result.items[2].category).toEqual({
+      id: "isik",
+      name: "Işık",
+      icon: null,
+      color: null,
+    });
   });
 
   it("dönemin ilk ve son günü dahildir", async () => {
