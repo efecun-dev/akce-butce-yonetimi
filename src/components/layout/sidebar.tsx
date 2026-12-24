@@ -9,7 +9,9 @@ import { cn } from "@/lib/cn";
 import { isActive, navItems } from "./nav-items";
 import { UserMenu } from "./user-menu";
 
-export function Sidebar({ workspaceSwitcher }: { workspaceSwitcher: ReactNode }) {
+type SidebarProps = { workspaceSwitcher: ReactNode; quickAdd: ReactNode };
+
+export function Sidebar({ workspaceSwitcher, quickAdd }: SidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -18,7 +20,10 @@ export function Sidebar({ workspaceSwitcher }: { workspaceSwitcher: ReactNode })
         <Logo size={24} />
       </Link>
 
-      {workspaceSwitcher}
+      <div className="flex flex-col gap-2">
+        {workspaceSwitcher}
+        {quickAdd}
+      </div>
 
       <nav aria-label="Ana menü" className="flex flex-col gap-0.5">
         {navItems.map(({ href, label, icon: Icon }) => {

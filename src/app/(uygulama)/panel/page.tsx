@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
-import { Amount, Badge, Button, Card, CardDescription } from "@/components/ui";
+import { Amount, Badge, Card, CardDescription } from "@/components/ui";
 import { formatMonth, formatShare } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Özet · Akçe" };
@@ -18,11 +18,7 @@ const ozet = [
 export default function PanelPage() {
   return (
     <>
-      <PageHeader
-        title="Özet"
-        description={formatMonth(ay)}
-        actions={<Button>İşlem ekle</Button>}
-      />
+      <PageHeader title="Özet" description={formatMonth(ay)} />
       <div className="mb-3 flex items-center gap-2">
         <Badge>Örnek veri</Badge>
       </div>

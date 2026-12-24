@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { controlClass, describedBy, Field } from "./field";
+import { usePopover } from "./use-popover";
 
 export type SelectOption = {
   value: string;
@@ -19,6 +12,8 @@ export type SelectOption = {
   /** Seçeneğin altında küçük açıklama */
   description?: string;
   icon?: ReactNode;
+  /** Alt seçenekse üstünün adı: listede içeriden başlar, seçilince "Üst › Alt" yazılır */
+  parentLabel?: string;
 };
 
 type SelectBaseProps = {
@@ -42,8 +37,6 @@ type SelectControlProps = SelectBaseProps & {
   "aria-describedby"?: string;
 };
 
-const GAP = 4;
-const EDGE = 8;
 const MAX_HEIGHT = 300;
 const TYPEAHEAD_MS = 600;
 
@@ -91,37 +84,7 @@ export function SelectControl({
     onValueChange?.(option.value);
   }
 
-  // Menüyü üst katmanda açar ve düğmenin altına (yer yoksa üstüne) yerleştirir
-  useLayoutEffect(() => {
-    const trigger = triggerRef.current;
-    const list = listRef.current;
-    if (!open || !trigger || !list) return;
-
-    function place() {
-      if (!trigger || !list) return;
-      const rect = trigger.getBoundingClientRect();
-      list.style.minWidth = `${rect.width}px`;
-      list.style.maxHeight = `${MAX_HEIGHT}px`;
-      const below = window.innerHeight - rect.bottom - GAP - EDGE;
-      const above = rect.top - GAP - EDGE;
-      const wanted = Math.min(list.scrollHeight + 2, MAX_HEIGHT);
-      const up = below < wanted && above > below;
-      const height = Math.min(wanted, up ? above : below);
-      const left = Math.min(rect.left, window.innerWidth - list.offsetWidth - EDGE);
-      list.style.maxHeight = `${height}px`;
-      list.style.left = `${Math.max(left, EDGE)}px`;
-      list.style.top = `${up ? rect.top - GAP - height : rect.bottom + GAP}px`;
-    }
-
-    list.showPopover();
-    place();
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
-    return () => {
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
-    };
-  }, [open]);
+  usePopover({ open, triggerRef, popoverRef: listRef, maxHeight: MAX_HEIGHT, matchWidth: true });
 
   useEffect(() => {
     if (open) {
@@ -219,6 +182,7 @@ export function SelectControl({
         <span className="flex min-w-0 items-center gap-2">
           {selected?.icon}
           <span className={cn("truncate", !selected && "text-muted/70")}>
+            {selected?.parentLabel && <span className="text-muted">{selected.parentLabel} › </span>}
             {selected?.label ?? placeholder}
           </span>
         </span>
@@ -252,6 +216,7 @@ export function SelectControl({
                 onClick={() => choose(index)}
                 className={cn(
                   "min-h-control-sm flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm",
+                  option.parentLabel && "pl-7",
                   index === active && "bg-surface-2",
                 )}
               >

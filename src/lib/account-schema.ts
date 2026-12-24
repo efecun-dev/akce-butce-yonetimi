@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseMoney } from "@/lib/format";
-import { fromKurus, toKurus } from "@/lib/account-balance";
+import { fromKurus, MAX_KURUS, toKurus } from "@/lib/account-balance";
 
 export const accountTypes = ["BANK", "CASH", "CREDIT_CARD", "SAVINGS", "OTHER"] as const;
 export type AccountTypeValue = (typeof accountTypes)[number];
@@ -40,9 +40,6 @@ export const accountTypeInfo: Record<
     color: "#7D838B",
   },
 };
-
-/** Decimal(14, 2) sınırı */
-const MAX_KURUS = 99_999_999_999_999;
 
 export const accountSchema = z.object({
   name: z

@@ -53,7 +53,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { IconBadge } from "@/components/ui";
+import { IconBadge, iconTint } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { isCategoryIconName, type CategoryIconName } from "@/lib/category-icon-names";
 
@@ -116,15 +116,22 @@ function categoryIcon(name: string | null | undefined): LucideIcon {
   return isCategoryIconName(name) ? categoryIcons[name] : Tag;
 }
 
-type CategoryIconProps = { name: string | null; size: number; className?: string };
+type CategoryIconProps = {
+  name: string | null;
+  size: number;
+  /** Verilirse ikon kategorinin rengiyle çizilir */
+  color?: string | null;
+  className?: string;
+};
 
-export function CategoryIcon({ name, size, className }: CategoryIconProps) {
+export function CategoryIcon({ name, size, color, className }: CategoryIconProps) {
   return createElement(categoryIcon(name), {
     "aria-hidden": true,
     width: size,
     height: size,
     strokeWidth: 1.8,
     className: cn("shrink-0", className),
+    style: color ? { color: iconTint(color).color } : undefined,
   });
 }
 

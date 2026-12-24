@@ -3,6 +3,9 @@
  * Decimal(14, 2) sınırındaki tutarlar bile kuruşta güvenli tam sayı aralığında kalır.
  */
 
+/** Veritabanındaki Decimal(14, 2) alanına sığan en büyük tutar */
+export const MAX_KURUS = 99_999_999_999_999;
+
 /** Prisma Decimal, string ya da sayı */
 export type MoneyLike = { toString(): string } | null | undefined;
 

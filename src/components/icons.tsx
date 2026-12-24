@@ -208,3 +208,22 @@ export const TagsIcon = (p: IconProps) => (
     <path d="M7.5 7.5h.01" />
   </Base>
 );
+
+export const ChevronLeftIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M15 6l-6 6 6 6" />
+  </Base>
+);
+
+export const CalendarIcon = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="4" y="5" width="16" height="15" rx="2" />
+    <path d="M4 10h16M8 3v4M16 3v4" />
+  </Base>
+);
+
+export const TransferIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4" />
+  </Base>
+);

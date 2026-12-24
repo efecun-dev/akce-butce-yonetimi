@@ -1,21 +1,24 @@
-import type { InputHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/cn";
 import { controlClass, describedBy, Field } from "./field";
 
-export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+export type InputProps = ComponentProps<"input"> & {
   id: string;
   label: string;
   hint?: string;
   error?: string;
+  /** Giriş kutusunun kendisine; className etiketli alanın tamamına uygulanır */
+  inputClassName?: string;
 };
 
-export function Input({ id, label, hint, error, className, ...props }: InputProps) {
+export function Input({ id, label, hint, error, className, inputClassName, ...props }: InputProps) {
   return (
     <Field id={id} label={label} hint={hint} error={error} className={className}>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={controlClass}
+        className={cn(controlClass, inputClassName)}
         {...props}
       />
     </Field>
