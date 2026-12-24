@@ -177,6 +177,30 @@ describe("updateRecurring", () => {
   });
 });
 
+describe("listRecurring", () => {
+  it("süreni başa alır; duraklatılanı, arşivde kalanı ve biteni ayırt eder", async () => {
+    const byAmount = async () =>
+      (await listRecurring(ws.id)).map((rule) => [rule.amount, rule.status]);
+    const cash = await getDb().financeAccount.create({
+      data: { workspaceId: ws.id, name: "Nakit", type: "CASH" },
+    });
+    await create({ amount: 100, endDate: today });
+    await create({ amount: 200, accountId: cash.id, date: addDays(today, 1) });
+    await create({ amount: 300, date: addDays(today, 2) });
+    await create({ amount: 400, date: addDays(today, 3) });
+    const paused = (await listRecurring(ws.id)).find((rule) => rule.amount === "3.00")!;
+    expect(await setRecurringPaused(ws.id, paused.id, true)).toBe(true);
+    await getDb().financeAccount.update({ where: { id: cash.id }, data: { isArchived: true } });
+
+    expect(await byAmount()).toEqual([
+      ["4.00", "active"],
+      ["2.00", "blocked"],
+      ["3.00", "paused"],
+      ["1.00", "ended"],
+    ]);
+  });
+});
+
 describe("silme", () => {
   it("tekrar silinince eklediği işlemler kalır", async () => {
     await create();
