@@ -34,7 +34,10 @@ async function createWorkspace() {
   };
 }
 
-const entry = (input: Partial<EntryInput> = {}): EntryInput => ({
+type TransferInput = Extract<EntryInput, { type: "TRANSFER" }>;
+type CategorizedInput = Exclude<EntryInput, TransferInput>;
+
+const entry = (input: Partial<CategorizedInput> = {}): EntryInput => ({
   type: "EXPENSE",
   amount: 25050,
   date: "2026-12-24",
@@ -43,7 +46,7 @@ const entry = (input: Partial<EntryInput> = {}): EntryInput => ({
   note: null,
   ...input,
 });
-const create = (input?: Partial<EntryInput>) => createEntry(ws.id, ws.userId, entry(input));
+const create = (input?: Partial<CategorizedInput>) => createEntry(ws.id, ws.userId, entry(input));
 const archive = (model: "category" | "account", id: string) =>
   model === "category"
     ? getDb().category.update({ where: { id }, data: { isArchived: true } })
@@ -98,7 +101,8 @@ const saved = () =>
 const balance = async () => (await listAccounts(ws.id)).accounts[0].balance;
 
 describe("updateEntry", () => {
-  const update = (id: string, input?: Partial<EntryInput>) => updateEntry(ws.id, id, entry(input));
+  const update = (id: string, input?: Partial<CategorizedInput>) =>
+    updateEntry(ws.id, id, entry(input));
 
   it("bütün alanları değiştirir, bakiyeyi düzeltir; ekleyen kişi aynı kalır", async () => {
     await create({ note: "yanlış" });
@@ -148,7 +152,7 @@ describe("updateEntry", () => {
     expect((await saved()).amount.toFixed(2)).toBe("1.00");
   });
 
-  it("başka alanın işlemine, silinmiş işleme ve transfere dokunmaz", async () => {
+  it("başka alanın işlemine ve silinmiş işleme dokunmaz", async () => {
     const mine = ws;
     await create();
     const { id } = await saved();
@@ -160,21 +164,82 @@ describe("updateEntry", () => {
     ws = mine;
     expect((await saved()).amount.toFixed(2)).toBe("250.50");
     expect(await update("yok")).toMatchObject({ ok: false });
+  });
+});
 
-    const cash = await getDb().financeAccount.create({
-      data: { workspaceId: ws.id, name: "Nakit", type: "CASH" },
+describe("transfer", () => {
+  let cash: string;
+  beforeEach(async () => {
+    cash = await addAccount("Nakit");
+  });
+
+  const addAccount = async (name: string, isArchived = false) =>
+    (
+      await getDb().financeAccount.create({
+        data: { workspaceId: ws.id, name, type: "CASH", isArchived },
+      })
+    ).id;
+  const transfer = (input: Partial<TransferInput> = {}): EntryInput => ({
+    type: "TRANSFER",
+    amount: 30000,
+    date: "2026-12-24",
+    accountId: ws.bank,
+    toAccountId: cash,
+    note: null,
+    ...input,
+  });
+  const balances = async () => {
+    const { accounts } = await listAccounts(ws.id);
+    return Object.fromEntries(accounts.map((a) => [a.name, a.balance]));
+  };
+
+  it("parayı bir hesaptan ötekine geçirir", async () => {
+    expect(await createEntry(ws.id, ws.userId, transfer())).toEqual({ ok: true });
+    expect(await saved()).toMatchObject({
+      type: "TRANSFER",
+      accountId: ws.bank,
+      toAccountId: cash,
+      categoryId: null,
     });
-    const transfer = await getDb().transaction.create({
-      data: {
-        workspaceId: ws.id,
-        type: "TRANSFER",
-        amount: "10",
-        date: new Date("2026-12-01"),
-        accountId: ws.bank,
-        toAccountId: cash.id,
-      },
-    });
-    expect(await update(transfer.id)).toMatchObject({ ok: false });
+    expect(await balances()).toEqual({ Vadesiz: "700.00", Nakit: "300.00" });
+  });
+
+  it("düzenlenince iki bakiye de düzelir, silinince geri gelir", async () => {
+    await createEntry(ws.id, ws.userId, transfer());
+    const { id } = await saved();
+    const swapped = transfer({ accountId: cash, toAccountId: ws.bank, amount: 5000 });
+    expect(await updateEntry(ws.id, id, swapped)).toEqual({ ok: true });
+    expect(await balances()).toEqual({ Vadesiz: "1050.00", Nakit: "-50.00" });
+    await deleteTransaction(ws.id, id);
+    expect(await balances()).toEqual({ Vadesiz: "1000.00", Nakit: "0.00" });
+  });
+
+  it("gider transfere, transfer gidere çevrilebilir", async () => {
+    await create();
+    const { id } = await saved();
+    expect(await updateEntry(ws.id, id, transfer())).toEqual({ ok: true });
+    expect(await saved()).toMatchObject({ categoryId: null, toAccountId: cash });
+    expect(await updateEntry(ws.id, id, entry())).toEqual({ ok: true });
+    expect(await saved()).toMatchObject({ categoryId: ws.power, toAccountId: null });
+    expect(await balances()).toEqual({ Vadesiz: "749.50", Nakit: "0.00" });
+  });
+
+  it("başka alanın ve arşivdeki hesaba aktarmaz", async () => {
+    const other = await createWorkspace();
+    const refused = { ok: false, errors: { toAccountId: expect.any(String) } };
+    const to = (toAccountId: string) => createEntry(ws.id, ws.userId, transfer({ toAccountId }));
+    expect(await to(other.bank)).toEqual(refused);
+    expect(await to(await addAccount("Eski", true))).toEqual(refused);
+    expect(await getDb().transaction.count({ where: { workspaceId: ws.id } })).toBe(0);
+  });
+
+  it("sonradan arşivlenen kendi hesapları düzenlemede geçerli kalır", async () => {
+    await createEntry(ws.id, ws.userId, transfer());
+    const { id } = await saved();
+    await archive("account", cash);
+    await archive("account", ws.bank);
+    expect(await updateEntry(ws.id, id, transfer({ amount: 100 }))).toEqual({ ok: true });
+    expect(await balances()).toEqual({ Vadesiz: "999.00", Nakit: "1.00" });
   });
 });
 

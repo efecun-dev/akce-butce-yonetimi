@@ -24,6 +24,8 @@ export type TransactionSummary = {
   note: string | null;
   accountId: string;
   accountName: string;
+  /** Yalnızca transferde: paranın gittiği hesap */
+  toAccountId: string | null;
   toAccountName: string | null;
   category: { id: string; name: string; icon: string | null; color: string | null } | null;
 };
@@ -85,7 +87,8 @@ async function fetchPage(matching: Prisma.Sql, page: number, pageSize: number) {
     SELECT
       t."id", t."type"::text AS "type", t."amount"::text AS "amount", t."note",
       to_char(t."date", 'YYYY-MM-DD') AS "date",
-      a."id" AS "accountId", a."name" AS "accountName", target."name" AS "toAccountName",
+      a."id" AS "accountId", a."name" AS "accountName",
+      target."id" AS "toAccountId", target."name" AS "toAccountName",
       c."id" AS "categoryId", c."name" AS "categoryName", c."icon", c."color"
     ${matching}
     ORDER BY t."date" DESC, t."created_at" DESC, t."id" DESC

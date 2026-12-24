@@ -37,12 +37,35 @@ describe("entrySchema", () => {
     expect(errorOf({ date: todayKey() })).toBeUndefined();
   });
 
-  it("hesap, kategori ve türü zorunlu tutar, transferi kabul etmez", () => {
+  it("hesap, kategori ve türü zorunlu tutar", () => {
     expect(errorOf({ accountId: "", categoryId: "" })).toEqual([
       "Bir hesap seç.",
       "Bir kategori seç.",
     ]);
-    expect(errorOf({ type: "TRANSFER" })).toEqual(["Gelir ya da gider seç."]);
+    expect(errorOf({ type: "BORC" })).toEqual(["Gider, gelir ya da transfer seç."]);
     expect(errorOf({ note: "a".repeat(201) })).toHaveLength(1);
+  });
+
+  it("transferde kategori yerine farklı bir hedef hesap ister", () => {
+    const transfer = { type: "TRANSFER", categoryId: "" };
+    expect(entrySchema.parse({ ...base, ...transfer, toAccountId: "b" })).toEqual({
+      type: "TRANSFER",
+      amount: 125050,
+      date: "2026-12-01",
+      accountId: "a",
+      toAccountId: "b",
+      note: null,
+    });
+    expect(errorOf({ ...transfer, toAccountId: "" })).toEqual(["Paranın gideceği hesabı seç."]);
+    expect(errorOf({ ...transfer, toAccountId: "a" })).toEqual([
+      "Para aynı hesaba aktarılamaz, başka hesap seç.",
+    ]);
+  });
+
+  it("hatayı ilgili alana yazar", () => {
+    const fieldsOf = (input: object) =>
+      entrySchema.safeParse({ ...base, ...input }).error?.issues.map((i) => i.path.join("."));
+    expect(fieldsOf({ type: "" })).toEqual(["type"]);
+    expect(fieldsOf({ type: "TRANSFER", toAccountId: "a" })).toEqual(["toAccountId"]);
   });
 });

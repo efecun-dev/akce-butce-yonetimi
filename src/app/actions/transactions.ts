@@ -16,7 +16,7 @@ import { getWorkspaceContext } from "@/lib/workspaces";
 
 export type EntryFormState = { ok?: boolean; errors?: EntryErrors };
 
-/** Etkin alana gelir ya da gider ekler (izleyici dışında herkes) */
+/** Etkin alana gelir, gider ya da transfer ekler (izleyici dışında herkes) */
 export async function addEntry(_prev: EntryFormState, formData: FormData): Promise<EntryFormState> {
   const { active, user } = await getWorkspaceContext();
   if (!can(active.role, "transactions:write")) {
@@ -25,7 +25,7 @@ export async function addEntry(_prev: EntryFormState, formData: FormData): Promi
   return saveEntry(formData, (entry) => createEntry(active.id, user.id, entry));
 }
 
-/** Etkin alandaki gelir ya da gideri değiştirir; id istemcide bind ile verilir */
+/** Etkin alandaki işlemi değiştirir; id istemcide bind ile verilir */
 export async function editEntry(
   id: string,
   _prev: EntryFormState,
@@ -66,6 +66,7 @@ async function saveEntry(
     amount: text("amount"),
     date: text("date"),
     accountId: text("accountId"),
+    toAccountId: text("toAccountId"),
     categoryId: text("categoryId"),
     note: text("note"),
   });

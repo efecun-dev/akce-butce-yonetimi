@@ -16,6 +16,7 @@ import { CloseIcon, FilterIcon, SearchIcon } from "@/components/icons";
 import { Button, DatePicker, SelectControl, type SelectOption } from "@/components/ui";
 import { controlClass } from "@/components/ui/field";
 import { todayKey, type DateKey } from "@/lib/calendar";
+import { categoryKindInfo } from "@/lib/category-schema";
 import { cn } from "@/lib/cn";
 import {
   countFilters,
@@ -41,7 +42,6 @@ const typeOptions: SelectOption[] = [
   { value: "", label: "Tüm türler" },
   ...Object.values(typeParams).map(({ value, label }) => ({ value, label })),
 ];
-const kindLabels = { EXPENSE: "Giderler", INCOME: "Gelirler" };
 
 type TransactionFilterBarProps = {
   /** Adresten okunan, sunucunun uyguladığı filtreler */
@@ -141,7 +141,7 @@ export function TransactionFilterBar({ filters, options, children }: Transaction
         value: c.id,
         label: withArchiveLabel(c),
         parentLabel: c.parentName ?? undefined,
-        group: current.type ? undefined : kindLabels[c.kind],
+        group: current.type ? undefined : categoryKindInfo[c.kind].plural,
         icon: <CategoryIcon name={c.icon} size={16} color={c.color} />,
       })),
   ];

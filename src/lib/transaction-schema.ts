@@ -1,15 +1,16 @@
 import { z } from "zod";
 import { MAX_KURUS, toKurus } from "@/lib/account-balance";
 import { addMonths, isDateKey, todayKey } from "@/lib/calendar";
+import { categoryKinds } from "@/lib/category-schema";
 import { parseMoney } from "@/lib/format";
 
-/** Formdan girilen türler; hesaplar arası transferin ayrı formu var */
-export const entryTypes = ["EXPENSE", "INCOME"] as const;
+export const entryTypes = ["EXPENSE", "INCOME", "TRANSFER"] as const;
 export type EntryType = (typeof entryTypes)[number];
 
 export const entryTypeInfo: Record<EntryType, { label: string }> = {
   EXPENSE: { label: "Gider" },
   INCOME: { label: "Gelir" },
+  TRANSFER: { label: "Transfer" },
 };
 
 export const MIN_DATE = "2000-01-01";
@@ -18,8 +19,8 @@ export const maxDate = () => addMonths(todayKey(), 12);
 
 export const NOTE_MAX = 200;
 
-export const entrySchema = z.object({
-  type: z.enum(entryTypes, { error: "Gelir ya da gider seç." }),
+/** Her türde bulunan alanlar */
+const commonFields = {
   /** Kullanıcının yazdığı metin ("1.250,50") kuruşa çevrilir */
   amount: z.string().transform((text, ctx) => {
     const fail = (message: string) => {
@@ -40,12 +41,38 @@ export const entrySchema = z.object({
       error: "Tarih en fazla bir yıl ileride olabilir.",
     }),
   accountId: z.string().min(1, "Bir hesap seç."),
-  categoryId: z.string().min(1, "Bir kategori seç."),
   note: z
     .string()
     .trim()
     .max(NOTE_MAX, `Açıklama en fazla ${NOTE_MAX} karakter olabilir.`)
     .transform((note) => note || null),
-});
+};
+
+/** Gelir ve giderin kategorisi, transferin hedef hesabı vardır */
+export const entrySchema = z.discriminatedUnion(
+  "type",
+  [
+    z.object({
+      type: z.enum(categoryKinds),
+      ...commonFields,
+      categoryId: z.string().min(1, "Bir kategori seç."),
+    }),
+    z
+      .object({
+        type: z.literal("TRANSFER"),
+        ...commonFields,
+        toAccountId: z.string().min(1, "Paranın gideceği hesabı seç."),
+      })
+      .refine((transfer) => transfer.toAccountId !== transfer.accountId, {
+        path: ["toAccountId"],
+        error: "Para aynı hesaba aktarılamaz, başka hesap seç.",
+      }),
+  ],
+  { error: "Gider, gelir ya da transfer seç." },
+);
 
 export type EntryInput = z.output<typeof entrySchema>;
+
+type KeyOfEach<T> = T extends unknown ? keyof T : never;
+/** Formda hata gösterilebilen alanlar */
+export type EntryField = KeyOfEach<EntryInput>;

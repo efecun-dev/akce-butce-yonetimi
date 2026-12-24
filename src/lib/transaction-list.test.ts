@@ -88,6 +88,7 @@ describe("listTransactions", () => {
       note: "Cüzdana",
       accountId: "banka",
       accountName: "Vadesiz",
+      toAccountId: "nakit",
       toAccountName: "Nakit",
       category: null,
     });

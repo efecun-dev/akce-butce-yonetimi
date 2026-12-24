@@ -6,10 +6,9 @@ import { TransferIcon } from "@/components/icons";
 import { Amount, Dialog, IconBadge } from "@/components/ui";
 import { formatDayLabel } from "@/lib/format";
 import type { FilterOptions, TransactionSummary } from "@/lib/transaction-list";
-import type { EntryType } from "@/lib/transaction-schema";
 import type { EntryFormData } from "@/lib/transactions";
 import { withArchiveLabel } from "./archive-label";
-import { EntryForm, type EditedEntry } from "./entry-form";
+import { EntryForm } from "./entry-form";
 
 type TransactionListProps = {
   transactions: TransactionSummary[];
@@ -20,7 +19,7 @@ type TransactionListProps = {
 
 /** İşlemler güne göre gruplu; en yeni gün üstte */
 export function TransactionList({ transactions, options, canEdit }: TransactionListProps) {
-  const [editing, setEditing] = useState<EditedEntry | null>(null);
+  const [editing, setEditing] = useState<TransactionSummary | null>(null);
   const close = () => setEditing(null);
   const days = Map.groupBy(transactions, (t) => t.date);
 
@@ -32,27 +31,24 @@ export function TransactionList({ transactions, options, canEdit }: TransactionL
             {formatDayLabel(date)}
           </h3>
           <ul className="divide-line flex flex-col divide-y">
-            {items.map((transaction) => {
-              const entry = canEdit ? toEditedEntry(transaction) : null;
-              return (
-                <li key={transaction.id}>
-                  {entry ? (
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      onClick={() => setEditing(entry)}
-                      className="hover:bg-surface-2 focus-visible:outline-primary -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-2 text-left transition-colors focus-visible:outline-2"
-                    >
-                      <RowContent transaction={transaction} />
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-3 py-2">
-                      <RowContent transaction={transaction} />
-                    </div>
-                  )}
-                </li>
-              );
-            })}
+            {items.map((transaction) => (
+              <li key={transaction.id}>
+                {canEdit ? (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setEditing(transaction)}
+                    className="hover:bg-surface-2 focus-visible:outline-primary -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-2 text-left transition-colors focus-visible:outline-2"
+                  >
+                    <RowContent transaction={transaction} />
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 py-2">
+                    <RowContent transaction={transaction} />
+                  </div>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
       ))}
@@ -95,29 +91,23 @@ function RowContent({ transaction }: { transaction: TransactionSummary }) {
   );
 }
 
-/** Transferin formu ayrı olduğu için null döner */
-function toEditedEntry(transaction: TransactionSummary): EditedEntry | null {
-  const { id, type, amount, date, accountId, category, note } = transaction;
-  if (type === "TRANSFER" || !category) return null;
-  return { id, type, amount, date, accountId, categoryId: category.id, note };
-}
-
-/** Açık hesap ve kategoriler; işlemin kendi hesabı ya da kategorisi arşivdeyse o da seçili kalabilsin */
-function editFormData({ accounts, categories }: FilterOptions, entry: EditedEntry): EntryFormData {
-  const usable = (ownId: string) => (option: { id: string; isArchived: boolean }) =>
-    !option.isArchived || option.id === ownId;
-  const labelled = <T extends { name: string; isArchived: boolean }>(option: T) => ({
-    ...option,
-    name: withArchiveLabel(option),
-  });
-  const ofKind = (kind: EntryType) =>
-    categories
-      .filter((c) => c.kind === kind)
-      .filter(usable(entry.categoryId))
-      .map(labelled);
+/** Açık hesap ve kategoriler; işlemin kendi hesapları ya da kategorisi arşivdeyse onlar da kalır */
+function editFormData(
+  { accounts, categories }: FilterOptions,
+  { accountId, toAccountId, category }: TransactionSummary,
+): EntryFormData {
+  const own = [accountId, toAccountId, category?.id];
+  const usable = <T extends { id: string; name: string; isArchived: boolean }>(options: T[]) =>
+    options
+      .filter((option) => !option.isArchived || own.includes(option.id))
+      .map((option) => ({ ...option, name: withArchiveLabel(option) }));
+  const usableCategories = usable(categories);
   return {
-    accounts: accounts.filter(usable(entry.accountId)).map(labelled),
-    categories: { EXPENSE: ofKind("EXPENSE"), INCOME: ofKind("INCOME") },
-    defaultAccountId: entry.accountId,
+    accounts: usable(accounts),
+    categories: {
+      EXPENSE: usableCategories.filter((c) => c.kind === "EXPENSE"),
+      INCOME: usableCategories.filter((c) => c.kind === "INCOME"),
+    },
+    defaultAccountId: accountId,
   };
 }

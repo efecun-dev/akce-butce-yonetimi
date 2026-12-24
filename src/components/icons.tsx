@@ -235,6 +235,13 @@ export const FilterIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Alt alta duran iki seçimin yerini değiştirme */
+export const SwapIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5" />
+  </Base>
+);
+
 export const TransferIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4" />
