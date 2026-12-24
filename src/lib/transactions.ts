@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { AccountType, TransactionType } from "@/generated/prisma/client";
+import type { AccountType } from "@/generated/prisma/client";
 import { fromKurus } from "@/lib/account-balance";
 import { getDb } from "@/lib/db";
 import type { EntryInput, EntryType } from "@/lib/transaction-schema";
@@ -123,46 +123,4 @@ export async function createEntry(
     },
   });
   return { ok: true };
-}
-
-export type TransactionSummary = {
-  id: string;
-  type: TransactionType;
-  /** Her zaman artı: "250.00" */
-  amount: string;
-  /** "2026-12-24" */
-  date: string;
-  note: string | null;
-  accountName: string;
-  toAccountName: string | null;
-  category: { name: string; icon: string | null; color: string | null } | null;
-};
-
-/** Alanın en yeni işlemleri: önce tarihe, aynı günde eklenme sırasına göre */
-export async function listRecentTransactions(
-  workspaceId: string,
-  limit: number,
-): Promise<TransactionSummary[]> {
-  const rows = await getDb().transaction.findMany({
-    where: { workspaceId },
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-    take: limit,
-    select: {
-      id: true,
-      type: true,
-      amount: true,
-      date: true,
-      note: true,
-      account: { select: { name: true } },
-      toAccount: { select: { name: true } },
-      category: { select: { name: true, icon: true, color: true } },
-    },
-  });
-  return rows.map(({ account, toAccount, amount, date, ...row }) => ({
-    ...row,
-    amount: amount.toFixed(2),
-    date: date.toISOString().slice(0, 10),
-    accountName: account.name,
-    toAccountName: toAccount?.name ?? null,
-  }));
 }

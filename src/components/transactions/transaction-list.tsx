@@ -2,7 +2,7 @@ import { CategoryBadge } from "@/components/categories/category-icon";
 import { TransferIcon } from "@/components/icons";
 import { Amount, IconBadge } from "@/components/ui";
 import { formatDayLabel } from "@/lib/format";
-import type { TransactionSummary } from "@/lib/transactions";
+import type { TransactionSummary } from "@/lib/transaction-list";
 
 /** İşlemler güne göre gruplu; en yeni gün üstte */
 export function TransactionList({ transactions }: { transactions: TransactionSummary[] }) {

@@ -3,7 +3,7 @@ import { setupTestDb } from "@/test/db";
 import { listAccounts } from "./accounts";
 import { getDb } from "./db";
 import type { EntryInput } from "./transaction-schema";
-import { createEntry, getEntryFormData, listRecentTransactions } from "./transactions";
+import { createEntry, getEntryFormData } from "./transactions";
 
 setupTestDb();
 
@@ -112,21 +112,5 @@ describe("getEntryFormData", () => {
     expect(await suggested()).toBe(cash.id);
     await archive("account", cash.id);
     expect(await suggested()).toBe(ws.bank);
-  });
-});
-
-describe("listRecentTransactions", () => {
-  it("en yeni günü, aynı günde son ekleneni başa alır ve sınırı uygular", async () => {
-    await create({ note: "eski", date: "2026-12-01" });
-    await create({ note: "bugün 1" });
-    await create({ note: "bugün 2" });
-    const rows = await listRecentTransactions(ws.id, 2);
-    expect(rows.map((r) => r.note)).toEqual(["bugün 2", "bugün 1"]);
-    expect(rows[0]).toMatchObject({
-      amount: "250.50",
-      date: "2026-12-24",
-      accountName: "Vadesiz",
-      category: { name: "Elektrik" },
-    });
   });
 });

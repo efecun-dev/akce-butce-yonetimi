@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { controlClass, describedBy, Field } from "./field";
@@ -14,6 +22,8 @@ export type SelectOption = {
   icon?: ReactNode;
   /** Alt seçenekse üstünün adı: listede içeriden başlar, seçilince "Üst › Alt" yazılır */
   parentLabel?: string;
+  /** Aynı gruptaki seçenekler listede art arda verilir ve ortak başlık altında durur */
+  group?: string;
 };
 
 type SelectBaseProps = {
@@ -205,36 +215,46 @@ export function SelectControl({
         >
           {options.map((option, index) => {
             const isSelected = index === selectedIndex;
+            const startsGroup = option.group && option.group !== options[index - 1]?.group;
             return (
-              <div
-                key={option.value}
-                id={`${listId}-${index}`}
-                data-index={index}
-                role="option"
-                aria-selected={isSelected}
-                onPointerMove={() => index !== active && setActive(index)}
-                onClick={() => choose(index)}
-                className={cn(
-                  "min-h-control-sm flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm",
-                  option.parentLabel && "pl-7",
-                  index === active && "bg-surface-2",
+              <Fragment key={option.value}>
+                {startsGroup && (
+                  <div
+                    role="presentation"
+                    className="text-muted border-line mt-1 border-t px-2 pt-2 pb-1 text-[11px] font-medium first:mt-0 first:border-t-0 first:pt-1"
+                  >
+                    {option.group}
+                  </div>
                 )}
-              >
-                {option.icon}
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={cn("truncate", isSelected && "font-medium")}>
-                    {option.label}
-                  </span>
-                  {option.description && (
-                    <span className="text-muted text-xs">{option.description}</span>
+                <div
+                  id={`${listId}-${index}`}
+                  data-index={index}
+                  role="option"
+                  aria-selected={isSelected}
+                  onPointerMove={() => index !== active && setActive(index)}
+                  onClick={() => choose(index)}
+                  className={cn(
+                    "min-h-control-sm flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm",
+                    option.parentLabel && "pl-7",
+                    index === active && "bg-surface-2",
                   )}
-                </span>
-                <CheckIcon
-                  width={16}
-                  height={16}
-                  className={cn("text-primary shrink-0", !isSelected && "invisible")}
-                />
-              </div>
+                >
+                  {option.icon}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className={cn("truncate", isSelected && "font-medium")}>
+                      {option.label}
+                    </span>
+                    {option.description && (
+                      <span className="text-muted text-xs">{option.description}</span>
+                    )}
+                  </span>
+                  <CheckIcon
+                    width={16}
+                    height={16}
+                    className={cn("text-primary shrink-0", !isSelected && "invisible")}
+                  />
+                </div>
+              </Fragment>
             );
           })}
         </div>

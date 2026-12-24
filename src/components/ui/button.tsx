@@ -22,25 +22,21 @@ export type ButtonProps = ComponentProps<"button"> & {
   size?: ButtonSize;
 };
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  type = "button",
-  className,
-  ...props
-}: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition",
-        "focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        variants[variant],
-        sizes[size],
-        className,
-      )}
-      {...props}
-    />
+/** Düğme görünümü; düğme gibi duran bağlantılarda (Link) da kullanılır */
+export function buttonClass(
+  { variant = "primary", size = "md" }: Pick<ButtonProps, "variant" | "size"> = {},
+  className?: string,
+) {
+  return cn(
+    "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold transition",
+    "focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    variants[variant],
+    sizes[size],
+    className,
   );
+}
+
+export function Button({ variant, size, type = "button", className, ...props }: ButtonProps) {
+  return <button type={type} className={buttonClass({ variant, size }, className)} {...props} />;
 }

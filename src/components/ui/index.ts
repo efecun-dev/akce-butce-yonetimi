@@ -1,7 +1,7 @@
 export { Amount } from "./amount";
 export { Avatar, initials } from "./avatar";
 export { Badge } from "./badge";
-export { Button } from "./button";
+export { Button, buttonClass } from "./button";
 export { Card, CardDescription, CardHeader, CardTitle } from "./card";
 export { Checkbox } from "./checkbox";
 export { ColorPicker } from "./color-picker";
@@ -9,6 +9,7 @@ export { DatePicker } from "./date-picker";
 export { Dialog } from "./dialog";
 export { IconBadge, iconTint } from "./icon-badge";
 export { Input } from "./input";
+export { Pagination } from "./pagination";
 export { Segmented } from "./segmented";
 export { Select, SelectControl, type SelectOption } from "./select";
 export { ToastProvider, useToast } from "./toast";

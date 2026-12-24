@@ -222,6 +222,19 @@ export const CalendarIcon = (p: IconProps) => (
   </Base>
 );
 
+export const SearchIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </Base>
+);
+
+export const FilterIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 7h16M7 12h10M10 17h4" />
+  </Base>
+);
+
 export const TransferIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4" />
