@@ -75,7 +75,7 @@ export const getEntryFormData = cache(
   },
 );
 
-export type EntryErrors = Partial<Record<EntryField | "form", string>>;
+export type EntryErrors = Partial<Record<EntryField | "frequency" | "endDate" | "form", string>>;
 export type EntryResult = { ok: true } | { ok: false; errors: EntryErrors };
 
 /** Gelir, gider ya da transfer kaydeder */
@@ -127,7 +127,7 @@ export async function deleteTransaction(workspaceId: string, id: string): Promis
 }
 
 /** Türün kullanmadığı alan boşaltılır: tür değişince eski kategori ya da hedef hesap kalmasın */
-const toEntryData = (entry: EntryInput) => ({
+export const toEntryData = (entry: EntryInput) => ({
   type: entry.type,
   amount: fromKurus(entry.amount),
   date: new Date(entry.date),
@@ -141,7 +141,7 @@ const toEntryData = (entry: EntryInput) => ({
  * Hesapların ve kategorinin bu alana ait, açık ve türe uygun olduğunu denetler; formdan gelen
  * kimliklere güvenilmez. Düzenlemede işlemin şimdiki hesapları ve kategorisi arşivde olsa da geçerlidir.
  */
-async function checkReferences(
+export async function checkReferences(
   workspaceId: string,
   entry: EntryInput,
   current?: { accountId: string; toAccountId: string | null; categoryId: string | null },

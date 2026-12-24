@@ -2,14 +2,23 @@
 
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
-import { addEntry, editEntry, type EntryFormState } from "@/app/actions/transactions";
+import {
+  addEntry,
+  editEntry,
+  editRecurring,
+  removeRecurring,
+  removeTransaction,
+  type EntryFormState,
+} from "@/app/actions/transactions";
 import { accountTypeIcon } from "@/components/accounts/account-type-icon";
 import { FormAlert } from "@/components/auth/form-alert";
 import { CategoryIcon } from "@/components/categories/category-icon";
 import { Button, Checkbox, DatePicker, Input, Segmented, Select, useToast } from "@/components/ui";
-import { todayKey } from "@/lib/calendar";
+import { todayKey, type DateKey } from "@/lib/calendar";
 import { cn } from "@/lib/cn";
 import { formatMoney, parseMoney } from "@/lib/format";
+import { frequencyInfo, type Frequency } from "@/lib/recurrence";
+import type { RecurringSummary } from "@/lib/recurring";
 import {
   entryTypeInfo,
   entryTypes,
@@ -21,6 +30,7 @@ import {
 import type { TransactionSummary } from "@/lib/transaction-list";
 import type { EntryFormData } from "@/lib/transactions";
 import { DeleteConfirm } from "./delete-confirm";
+import { RepeatFields } from "./repeat-fields";
 import { TransferAccounts } from "./transfer-accounts";
 
 const typeOptions = entryTypes.map((value) => ({ value, label: entryTypeInfo[value].label }));
@@ -31,29 +41,48 @@ const notePlaceholders: Record<EntryType, string> = {
   TRANSFER: "Örneğin: kart borcu ödemesi",
 };
 
+const entryDeletion = {
+  question: "Bu işlem silinsin mi?",
+  description: "Geri alınamaz; hesap bakiyesi yeniden hesaplanır.",
+  doneMessage: "İşlem silindi",
+};
+const ruleDeletion = {
+  question: "Bu tekrar silinsin mi?",
+  description: "Yeni işlem eklenmez; şimdiye kadar eklenenler listede kalır.",
+  doneMessage: "Tekrar silindi",
+};
+
+const minDay = (a: DateKey, b: DateKey) => (a < b ? a : b);
+
 type EntryFormProps = {
   data: EntryFormData;
   /** Verilirse form bu işlemi düzenler, verilmezse yeni işlem ekler */
   entry?: TransactionSummary;
+  /** Verilirse form bu tekrarlayan işlemi düzenler */
+  rule?: RecurringSummary;
   onDone: () => void;
 };
 
 /** Gelir, gider ve transfer formu. Eklerken tutar ve kategori dışında her alan dolu açılır. */
-export function EntryForm({ data, entry, onDone }: EntryFormProps) {
+export function EntryForm({ data, entry, rule, onDone }: EntryFormProps) {
   const toast = useToast();
+  /** Düzenlenen kayıt; eklerken yok */
+  const initial = entry ?? rule;
   const amountRef = useRef<HTMLInputElement>(null);
-  const [type, setType] = useState<EntryType>(entry?.type ?? "EXPENSE");
-  const [amount, setAmount] = useState(entry ? formatAmountText(entry.amount) : "");
+  const [type, setType] = useState<EntryType>(initial?.type ?? "EXPENSE");
+  const [amount, setAmount] = useState(initial ? formatAmountText(initial.amount) : "");
   // Türler arasında gidip gelince önceki seçim kaybolmasın
   const [categoryIds, setCategoryIds] = useState({
     EXPENSE: "",
     INCOME: "",
-    ...(entry?.category && { [entry.type]: entry.category.id }),
+    ...(initial?.category && { [initial.type]: initial.category.id }),
   });
-  const [accountId, setAccountId] = useState(entry?.accountId ?? data.defaultAccountId ?? "");
-  const [chosenToId, setChosenToId] = useState(entry?.toAccountId ?? "");
-  const [date, setDate] = useState(() => entry?.date ?? todayKey());
-  const [note, setNote] = useState(entry?.note ?? "");
+  const [accountId, setAccountId] = useState(initial?.accountId ?? data.defaultAccountId ?? "");
+  const [chosenToId, setChosenToId] = useState(initial?.toAccountId ?? "");
+  const [date, setDate] = useState(() => initial?.date ?? todayKey());
+  const [note, setNote] = useState(initial?.note ?? "");
+  const [frequency, setFrequency] = useState<Frequency | "">(rule?.frequency ?? "");
+  const [endDate, setEndDate] = useState(rule?.endDate ?? null);
   const [addAnother, setAddAnother] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -79,23 +108,29 @@ export function EntryForm({ data, entry, onDone }: EntryFormProps) {
 
   const [state, formAction, pending] = useActionState<EntryFormState, FormData>(
     async (prev, formData) => {
-      const next = await (entry ? editEntry(entry.id, prev, formData) : addEntry(prev, formData));
+      const next = await (rule
+        ? editRecurring(rule.id, prev, formData)
+        : entry
+          ? editEntry(entry.id, prev, formData)
+          : addEntry(prev, formData));
       if (!next.ok) {
         setSaved(null);
         return next;
       }
-      if (entry) {
+      if (initial) {
         toast("Değişiklikler kaydedildi");
         onDone();
         return next;
       }
       const detail = isTransfer ? `${account?.name} → ${toAccount?.name}` : category?.name;
-      const message = `${formatMoney(parseMoney(amount) ?? 0)} ${entryTypeInfo[type].label.toLocaleLowerCase("tr-TR")} kaydedildi: ${detail}`;
+      const message = `${formatMoney(parseMoney(amount) ?? 0)} ${entryTypeInfo[type].label.toLocaleLowerCase("tr-TR")} kaydedildi: ${detail}${frequency && `, ${frequencyInfo[frequency].label.toLocaleLowerCase("tr-TR")}`}`;
       if (addAnother) {
         // Tür, kategori, hesap ve tarih kalır; aynı türden fişler peş peşe girilir
         setSaved(message);
         setAmount("");
         setNote("");
+        setFrequency("");
+        setEndDate(null);
         amountRef.current?.focus();
       } else {
         toast(message);
@@ -126,7 +161,7 @@ export function EntryForm({ data, entry, onDone }: EntryFormProps) {
         name="amount"
         label="Tutar (₺)"
         // Düzenlerken çoğu zaman yalnızca bakılır; telefonda klavye açılmasın
-        data-autofocus={entry ? undefined : true}
+        data-autofocus={initial ? undefined : true}
         placeholder="0,00"
         inputMode="decimal"
         autoComplete="off"
@@ -197,19 +232,30 @@ export function EntryForm({ data, entry, onDone }: EntryFormProps) {
         <DatePicker
           id="entry-date"
           name="date"
-          label="Tarih"
+          label={rule ? "Sonraki tarih" : "Tarih"}
           value={date}
           onValueChange={setDate}
-          min={MIN_DATE}
+          min={rule ? minDay(rule.date, todayKey()) : MIN_DATE}
           max={maxDate()}
           error={errors?.date}
           className="min-w-0"
         />
       </div>
-      {date > todayKey() && (
+      {date > todayKey() && !frequency && (
         <p className="text-muted -mt-1.5 text-xs">
           İleri tarihli işlem hesap bakiyesine hemen yansır.
         </p>
+      )}
+      {!entry && (
+        <RepeatFields
+          date={date}
+          frequency={frequency}
+          onFrequencyChange={setFrequency}
+          endDate={endDate}
+          onEndDateChange={setEndDate}
+          isEditing={rule !== undefined}
+          errors={{ frequency: errors?.frequency, endDate: errors?.endDate }}
+        />
       )}
       <Input
         id="entry-note"
@@ -226,11 +272,16 @@ export function EntryForm({ data, entry, onDone }: EntryFormProps) {
       <p role="status" className="text-income text-sm empty:hidden">
         {saved}
       </p>
-      {entry && confirming ? (
-        <DeleteConfirm id={entry.id} onCancel={() => setConfirming(false)} onDone={onDone} />
+      {initial && confirming ? (
+        <DeleteConfirm
+          {...(rule ? ruleDeletion : entryDeletion)}
+          onDelete={() => (rule ? removeRecurring(rule.id) : removeTransaction(initial.id))}
+          onCancel={() => setConfirming(false)}
+          onDone={onDone}
+        />
       ) : (
         <div className="mt-1 flex items-center justify-end gap-2">
-          {entry ? (
+          {initial ? (
             <Button
               variant="ghost"
               onClick={() => setConfirming(true)}

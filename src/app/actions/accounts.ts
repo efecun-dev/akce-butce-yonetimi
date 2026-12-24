@@ -105,10 +105,15 @@ export async function deleteAccount(id: string): Promise<ActionResult> {
       workspaceId: active.id,
       transactions: { none: {} },
       incomingTransfers: { none: {} },
+      recurring: { none: {} },
+      incomingRecurring: { none: {} },
     },
   });
   if (count === 0) {
-    return { ok: false, error: "İşlemi olan hesap silinemez. Bunun yerine arşivleyebilirsin." };
+    return {
+      ok: false,
+      error: "İşlemi ya da tekrarı olan hesap silinemez. Bunun yerine arşivleyebilirsin.",
+    };
   }
   refresh();
   return { ok: true };

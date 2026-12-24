@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { MemberRole, WorkspaceType } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
+import { addDueTransactions } from "@/lib/recurring";
 import { can, type Permission } from "@/lib/roles";
 import { requireSession } from "@/lib/session";
 
@@ -29,6 +30,7 @@ export async function listWorkspaces(userId: string): Promise<WorkspaceSummary[]
 
 /**
  * Oturum, kullanıcının alanları ve etkin alan. Aynı istekte bir kez hesaplanır.
+ * Günü gelen tekrarlayan işlemler burada eklenir ki her sayfa güncel bakiyeyi göstersin.
  * Giriş yoksa /giris'e, hiç alanı yoksa /alan/yeni'ye yönlendirir.
  */
 export const getWorkspaceContext = cache(async () => {
@@ -39,6 +41,13 @@ export const getWorkspaceContext = cache(async () => {
   const cookieId = (await cookies()).get(ACTIVE_WORKSPACE_COOKIE)?.value;
   // Çerezdeki alan kullanıcıya ait değilse (silinmiş, üyelikten çıkarılmış) ilk alana düşülür
   const active = workspaces.find((w) => w.id === cookieId) ?? workspaces[0];
+
+  try {
+    await addDueTransactions(active.id);
+  } catch (error) {
+    // Sayfa yine açılsın; eklenemeyenler sonraki açılışta denenir
+    console.error("Tekrarlayan işlemler eklenemedi", error);
+  }
 
   return { user: session.user, workspaces, active };
 });

@@ -91,6 +91,7 @@ describe("listTransactions", () => {
       toAccountId: "nakit",
       toAccountName: "Nakit",
       category: null,
+      isRecurring: false,
     });
     expect(result.items[2].category).toEqual({
       id: "isik",

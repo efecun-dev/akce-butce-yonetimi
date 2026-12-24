@@ -13,7 +13,7 @@ export type CategorySummary = {
   icon: string | null;
   /** Arşivdekiler dahil alt kategori sayısı */
   childCount: number;
-  /** Kendisinde ve alt kategorilerinde işlem ya da bütçe yoksa silinebilir */
+  /** Kendisinde ve alt kategorilerinde işlem, tekrar ya da bütçe yoksa silinebilir */
   canDelete: boolean;
 };
 
@@ -36,12 +36,13 @@ export const listCategories = cache(async (workspaceId: string) => {
       color: true,
       icon: true,
       isArchived: true,
-      _count: { select: { transactions: true, budgets: true } },
+      _count: { select: { transactions: true, recurring: true, budgets: true } },
     },
   });
   type Row = (typeof rows)[number];
   const childrenOf = (id: string) => rows.filter((c) => c.parentId === id);
-  const isUnused = ({ _count }: Row) => _count.transactions + _count.budgets === 0;
+  const isUnused = ({ _count }: Row) =>
+    _count.transactions + _count.recurring + _count.budgets === 0;
 
   const toSummary = (row: Row): CategorySummary => {
     const { id, parentId, name, kind, color, icon } = row;

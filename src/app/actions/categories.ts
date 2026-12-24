@@ -151,14 +151,15 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   const { active } = await getWorkspaceContext();
   if (!can(active.role, "settings:write")) return { ok: false, error: NO_PERMISSION };
 
-  const unused = { transactions: { none: {} }, budgets: { none: {} } };
+  const unused = { transactions: { none: {} }, recurring: { none: {} }, budgets: { none: {} } };
   const { count } = await getDb().category.deleteMany({
     where: { id, workspaceId: active.id, ...unused, children: { every: unused } },
   });
   if (count === 0) {
     return {
       ok: false,
-      error: "İşlemi ya da bütçesi olan kategori silinemez. Bunun yerine arşivleyebilirsin.",
+      error:
+        "İşlemi, tekrarı ya da bütçesi olan kategori silinemez. Bunun yerine arşivleyebilirsin.",
     };
   }
   refresh();

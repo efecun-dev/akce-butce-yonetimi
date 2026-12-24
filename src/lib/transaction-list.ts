@@ -28,6 +28,8 @@ export type TransactionSummary = {
   toAccountId: string | null;
   toAccountName: string | null;
   category: { id: string; name: string; icon: string | null; color: string | null } | null;
+  /** Tekrarlayan bir işlemden otomatik eklendi */
+  isRecurring: boolean;
 };
 
 export type TransactionPage = {
@@ -86,6 +88,7 @@ async function fetchPage(matching: Prisma.Sql, page: number, pageSize: number) {
   const rows = await getDb().$queryRaw<Row[]>`
     SELECT
       t."id", t."type"::text AS "type", t."amount"::text AS "amount", t."note",
+      t."recurring_id" IS NOT NULL AS "isRecurring",
       to_char(t."date", 'YYYY-MM-DD') AS "date",
       a."id" AS "accountId", a."name" AS "accountName",
       target."id" AS "toAccountId", target."name" AS "toAccountName",

@@ -12,7 +12,7 @@ export type AccountSummary = {
   /** "12450.75" biçiminde */
   openingBalance: string;
   balance: string;
-  /** İşlemi olan hesap silinemez, yalnızca arşivlenir */
+  /** İşlemi ya da tekrarlayan işlemi olan hesap silinemez, yalnızca arşivlenir */
   hasTransactions: boolean;
 };
 
@@ -23,6 +23,7 @@ export async function listAccounts(workspaceId: string) {
     db.financeAccount.findMany({
       where: { workspaceId },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      include: { _count: { select: { recurring: true, incomingRecurring: true } } },
     }),
     db.transaction.groupBy({
       by: ["accountId", "type"],
@@ -57,7 +58,10 @@ export async function listAccounts(workspaceId: string) {
       isArchived: account.isArchived,
       openingBalance: account.openingBalance.toFixed(2),
       balance: fromKurus(kurus),
-      hasTransactions: own.length > 0 || received !== undefined,
+      hasTransactions:
+        own.length > 0 ||
+        received !== undefined ||
+        account._count.recurring + account._count.incomingRecurring > 0,
     };
   });
 

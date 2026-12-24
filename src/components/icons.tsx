@@ -242,6 +242,13 @@ export const SwapIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Tekrarlayan işlem */
+export const RepeatIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M17 3l3.5 3.5L17 10M3.5 11V9.5a3 3 0 0 1 3-3h14M7 21l-3.5-3.5L7 14M20.5 13v1.5a3 3 0 0 1-3 3h-14" />
+  </Base>
+);
+
 export const TransferIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4" />
