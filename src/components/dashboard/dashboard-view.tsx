@@ -5,11 +5,21 @@ import { formatMoney, formatMonth, formatMonthName, formatShare } from "@/lib/fo
 import { chartEndMonth, currentMonth, firstDay, monthHref, parseMonth } from "@/lib/month";
 import { describeChange } from "@/lib/month-change";
 import { can } from "@/lib/roles";
-import { getMonthlyTotals, getMonthSummary, type MonthSummary } from "@/lib/summary";
+import {
+  getCategorySpending,
+  getMonthlyTotals,
+  getMonthSummary,
+  type MonthSummary,
+} from "@/lib/summary";
+import { emptyFilters, monthFilter } from "@/lib/transaction-filters";
+import { getFilterOptions, listTransactions } from "@/lib/transaction-list";
 import { getWorkspaceContext } from "@/lib/workspaces";
+import { CategoryBreakdown } from "./category-breakdown";
 import { IncomeExpenseChart } from "./income-expense-chart";
+import { RecentTransactions } from "./recent-transactions";
 
 const CHART_MONTHS = 6;
+const RECENT_COUNT = 6;
 
 type DashboardViewProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -19,10 +29,14 @@ type DashboardViewProps = {
 export async function DashboardView({ searchParams }: DashboardViewProps) {
   const { active } = await getWorkspaceContext();
   const month = parseMonth((await searchParams).ay);
-  const [summary, chart] = await Promise.all([
+  const [summary, chart, categories, recent, options] = await Promise.all([
     getMonthSummary(active.id, month),
     getMonthlyTotals(active.id, chartEndMonth(month, CHART_MONTHS), CHART_MONTHS),
+    getCategorySpending(active.id, month),
+    listTransactions(active.id, { ...emptyFilters, ...monthFilter(month) }, RECENT_COUNT),
+    getFilterOptions(active.id),
   ]);
+  const canWrite = can(active.role, "transactions:write");
   const isEmpty = summary.current.income === 0 && summary.current.expense === 0;
 
   return (
@@ -33,7 +47,7 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
         <Card className="flex flex-col items-center gap-1 py-8 text-center">
           <p className="font-medium">{formatMonth(firstDay(month))} için gelir ya da gider yok</p>
           <p className="text-muted max-w-sm text-sm">
-            {can(active.role, "transactions:write")
+            {canWrite
               ? "“İşlem ekle” ile yazdığın gelir ve giderler burada toplanır."
               : "Gelir ve gider eklendiğinde burada toplanır."}
           </p>
@@ -41,6 +55,17 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
       )}
       {chart.some((m) => m.income > 0 || m.expense > 0) && (
         <IncomeExpenseChart months={chart} selected={month} />
+      )}
+      {recent.count > 0 && (
+        <div className={cn("grid items-start gap-3", categories.length > 0 && "lg:grid-cols-2")}>
+          {categories.length > 0 && <CategoryBreakdown categories={categories} month={month} />}
+          <RecentTransactions
+            transactions={recent.items}
+            options={options}
+            month={month}
+            canEdit={canWrite}
+          />
+        </div>
       )}
     </div>
   );

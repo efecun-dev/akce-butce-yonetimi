@@ -1,4 +1,5 @@
 import { addDays, addMonths, isDateKey, todayKey, type DateKey } from "@/lib/calendar";
+import { currentMonth, firstDay, type MonthKey } from "@/lib/month";
 import { MIN_DATE, maxDate } from "@/lib/transaction-schema";
 
 /** İşlem listesinin filtreleri. Adreste durur: sayfa yenilenince, geri dönünce ve paylaşınca korunur. */
@@ -123,6 +124,16 @@ export function periodRange(
     default:
       return null;
   }
+}
+
+/** Yalnızca verilen ayın işlemleri: içinde bulunulan ay "Bu ay", öbürleri tarih aralığı olur */
+export function monthFilter(month: MonthKey): Pick<TransactionFilters, "period" | "from" | "to"> {
+  if (month === currentMonth()) return { period: "bu-ay", from: null, to: null };
+  const from = firstDay(month);
+  const lastDay = addDays(addMonths(from, 1), -1);
+  const max = maxDate();
+  // İşlem girilemeyecek kadar ileri gün aralığı geçersiz kılar
+  return { period: "ozel", from, to: lastDay < max ? lastDay : max };
 }
 
 /** Arama dışındaki açık filtre sayısı (mobildeki düğmede görünür) */

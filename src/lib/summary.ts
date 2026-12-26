@@ -69,3 +69,34 @@ export async function getMonthSummary(workspaceId: string, month: MonthKey): Pro
   const [previous, current] = await getMonthlyTotals(workspaceId, month, 2);
   return { current, previous };
 }
+
+export type CategoryTotal = {
+  id: string;
+  name: string;
+  icon: string | null;
+  color: string | null;
+  /** Kuruş */
+  amount: number;
+};
+
+/**
+ * Ayın giderinin ana kategorilere dağılımı, çoktan aza. Alt kategoriler üstlerine katılır, arşivdekiler
+ * de vardır: toplamları ayın giderine eşittir.
+ */
+export async function getCategorySpending(
+  workspaceId: string,
+  month: MonthKey,
+): Promise<CategoryTotal[]> {
+  const rows = await getDb().$queryRaw<(Omit<CategoryTotal, "amount"> & { amount: string })[]>`
+    SELECT main."id", main."name", main."icon", main."color", sum(t."amount")::text AS "amount"
+    FROM "transactions" t
+    JOIN "categories" c ON c."id" = t."category_id"
+    JOIN "categories" main ON main."id" = coalesce(c."parent_id", c."id")
+    WHERE t."workspace_id" = ${workspaceId}
+      AND t."type" = 'EXPENSE'
+      AND t."date" >= ${firstDay(month)}::date
+      AND t."date" < ${firstDay(shiftMonth(month, 1))}::date
+    GROUP BY main."id"
+    ORDER BY sum(t."amount") DESC, main."name", main."id"`;
+  return rows.map((row) => ({ ...row, amount: toKurus(row.amount) }));
+}

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { foldText } from "./fold-text";
+import { currentMonth, shiftMonth } from "./month";
 import {
   countFilters,
   emptyFilters,
   filtersHref,
+  monthFilter,
   parseFilters,
   periodRange,
 } from "./transaction-filters";
@@ -100,5 +102,20 @@ describe("foldText", () => {
     expect(foldText("Çağrı ÖĞÜN kâğıt")).toBe("cagri ogun kagit");
     // Ayrı yazılmış birleşik işaret (Mac'ten yapıştırılan metin)
     expect(foldText("u\u0308zu\u0308m")).toBe("uzum");
+  });
+});
+
+describe("monthFilter", () => {
+  it("içinde bulunulan ay hazır dönem, öbürleri adresten geri okunabilen tarih aralığıdır", () => {
+    expect(monthFilter(currentMonth())).toEqual({ period: "bu-ay", from: null, to: null });
+    expect(monthFilter("2024-02")).toEqual({
+      period: "ozel",
+      from: "2024-02-01",
+      to: "2024-02-29",
+    });
+    // Seçilebilen en ileri ayın son günü işlem girilebilen günleri aşar
+    const last = { ...emptyFilters, ...monthFilter(shiftMonth(currentMonth(), 12)) };
+    const params = Object.fromEntries(new URLSearchParams(filtersHref(last).split("?")[1]));
+    expect(parseFilters(params)).toEqual(last);
   });
 });

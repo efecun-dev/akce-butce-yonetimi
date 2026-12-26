@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { AccountType, TransactionType } from "@/generated/prisma/client";
 import { setupTestDb } from "@/test/db";
 import { getDb } from "./db";
-import { getMonthlyTotals, getMonthSummary } from "./summary";
+import { getCategorySpending, getMonthlyTotals, getMonthSummary } from "./summary";
 
 setupTestDb();
 
@@ -129,5 +129,39 @@ describe("getMonthlyTotals", () => {
       ["2026-12", 0],
       ["2027-01", 2000],
     ]);
+  });
+});
+
+describe("getCategorySpending", () => {
+  it("alt kategoriyi üstüne katar, çoktan aza sıralar ve ayın giderine eşittir", async () => {
+    const db = getDb();
+    const category = async (name: string, parentId?: string, isArchived = false) =>
+      (
+        await db.category.create({
+          data: { workspaceId: ws.id, name, kind: "EXPENSE", parentId, isArchived },
+        })
+      ).id;
+    const bills = await category("Faturalar");
+    const power = await category("Elektrik", bills, true);
+    const food = await category("Market");
+    const spend = async (categoryId: string, amount: string, date = "2026-12-10") => {
+      const { id } = await ws.add("EXPENSE", amount, date, ws.bank);
+      await db.transaction.update({ where: { id }, data: { categoryId } });
+    };
+    await spend(bills, "100.25");
+    await spend(power, "50.50", "2026-12-31");
+    await spend(food, "120", "2026-12-01");
+    await spend(food, "999", "2026-11-30");
+    await spend(food, "999", "2027-01-01");
+    await ws.add("INCOME", "999", "2026-12-10", ws.bank);
+    await ws.add("TRANSFER", "999", "2026-12-10", ws.bank, ws.card);
+
+    const result = await getCategorySpending(ws.id, "2026-12");
+    expect(result).toMatchObject([
+      { id: bills, name: "Faturalar", amount: 15075 },
+      { id: food, name: "Market", amount: 12000 },
+    ]);
+    expect(result.reduce((sum, c) => sum + c.amount, 0)).toBe((await december()).expense);
+    expect(await getCategorySpending((await createWorkspace()).id, "2026-12")).toEqual([]);
   });
 });
