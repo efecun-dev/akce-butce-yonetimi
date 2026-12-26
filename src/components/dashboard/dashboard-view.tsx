@@ -2,11 +2,14 @@ import { Amount, Card, CardDescription, MonthNav } from "@/components/ui";
 import { fromKurus } from "@/lib/account-balance";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatMonth, formatMonthName, formatShare } from "@/lib/format";
-import { currentMonth, firstDay, monthHref, parseMonth } from "@/lib/month";
+import { chartEndMonth, currentMonth, firstDay, monthHref, parseMonth } from "@/lib/month";
 import { describeChange } from "@/lib/month-change";
 import { can } from "@/lib/roles";
-import { getMonthSummary, type MonthSummary } from "@/lib/summary";
+import { getMonthlyTotals, getMonthSummary, type MonthSummary } from "@/lib/summary";
 import { getWorkspaceContext } from "@/lib/workspaces";
+import { IncomeExpenseChart } from "./income-expense-chart";
+
+const CHART_MONTHS = 6;
 
 type DashboardViewProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -16,7 +19,10 @@ type DashboardViewProps = {
 export async function DashboardView({ searchParams }: DashboardViewProps) {
   const { active } = await getWorkspaceContext();
   const month = parseMonth((await searchParams).ay);
-  const summary = await getMonthSummary(active.id, month);
+  const [summary, chart] = await Promise.all([
+    getMonthSummary(active.id, month),
+    getMonthlyTotals(active.id, chartEndMonth(month, CHART_MONTHS), CHART_MONTHS),
+  ]);
   const isEmpty = summary.current.income === 0 && summary.current.expense === 0;
 
   return (
@@ -32,6 +38,9 @@ export async function DashboardView({ searchParams }: DashboardViewProps) {
               : "Gelir ve gider eklendiğinde burada toplanır."}
           </p>
         </Card>
+      )}
+      {chart.some((m) => m.income > 0 || m.expense > 0) && (
+        <IncomeExpenseChart months={chart} selected={month} />
       )}
     </div>
   );
@@ -103,6 +112,7 @@ export function DashboardSkeleton() {
           <div key={i} className="border-line bg-surface h-24 rounded-lg border" />
         ))}
       </div>
+      <div className="border-line bg-surface h-72 rounded-lg border" />
     </div>
   );
 }

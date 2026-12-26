@@ -3,7 +3,7 @@ import type { MemberRole } from "@/generated/prisma/client";
 import { budgetStatus } from "@/lib/budget-status";
 import { countCopyableBudgets, listBudgets } from "@/lib/budgets";
 import { getDb } from "@/lib/db";
-import { currentMonth, isMonthKey, parseMonth, shiftMonth } from "@/lib/month";
+import { chartEndMonth, currentMonth, isMonthKey, parseMonth, shiftMonth } from "@/lib/month";
 import { setupTestDb } from "@/test/db";
 import { cacheMock, request } from "@/test/request";
 import { clearBudget, copyBudgets, saveBudget } from "./budgets";
@@ -305,6 +305,15 @@ describe("yetki", () => {
     expect(await save(ws.food, "200")).toHaveProperty("errors.form");
     await clearBudget(ws.food, month);
     expect(await budgeted()).toEqual([["Market", "100.00"]]);
+  });
+});
+
+describe("grafik aralığı", () => {
+  it("son altı ay içinde gezerken yerinde kalır, dışına çıkınca seçilen ayda biter", () => {
+    expect(chartEndMonth(month, 6)).toBe(month);
+    expect(chartEndMonth(shiftMonth(month, -5), 6)).toBe(month);
+    expect(chartEndMonth(shiftMonth(month, -6), 6)).toBe(shiftMonth(month, -6));
+    expect(chartEndMonth(shiftMonth(month, 1), 6)).toBe(shiftMonth(month, 1));
   });
 });
 

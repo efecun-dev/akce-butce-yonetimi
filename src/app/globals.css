@@ -27,6 +27,9 @@
   --akce-expense: #f2a06b;
   --akce-warn: #f5c451;
   --akce-error: #f47c7c;
+  /* Grafik çubukları: renk körlüğünde de ayrılan, kart zemininde yeterince belirgin tonlar */
+  --akce-bar-income: #1fa673;
+  --akce-bar-expense: #d9773a;
   /* Hesap ve kategori ikonlarında kendi renginin payı; açık temada koyulaştırılır */
   --akce-icon-tint: 100%;
 }
@@ -47,6 +50,7 @@
   --akce-expense: #b4501e;
   --akce-warn: #946200;
   --akce-error: #b42828;
+  --akce-bar-income: #087a54;
   --akce-icon-tint: 58%;
 }
 
@@ -64,6 +68,8 @@
   --color-expense: var(--akce-expense);
   --color-warn: var(--akce-warn);
   --color-error: var(--akce-error);
+  --color-bar-income: var(--akce-bar-income);
+  --color-bar-expense: var(--akce-bar-expense);
 }
 
 @theme {

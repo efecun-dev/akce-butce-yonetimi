@@ -26,3 +26,12 @@ export function parseMonth(param: string | string[] | undefined): MonthKey {
 /** Ayı adreste taşıyan sayfanın bağlantısı; bu ayın adresi yalındır */
 export const monthHref = (path: string, month: MonthKey): string =>
   month === currentMonth() ? path : `${path}?ay=${month}`;
+
+/**
+ * Grafikte gösterilecek son ay. Seçilen ay bu ayla biten aralıktaysa aralık yerinde kalır ki aylar
+ * arasında gezerken grafik kaymasın; değilse seçilen ay sona gelir.
+ */
+export const chartEndMonth = (selected: MonthKey, count: number): MonthKey => {
+  const current = currentMonth();
+  return selected <= current && selected > shiftMonth(current, -count) ? current : selected;
+};

@@ -152,9 +152,9 @@ export function formatMonth(value: DateInput): string {
   }).format(toDate(value));
 }
 
-/** "Aralık" */
-export function formatMonthName(value: DateInput): string {
-  return new Intl.DateTimeFormat(LOCALE, { month: "long", timeZone: TIME_ZONE }).format(
+/** "Aralık" ya da "Ara" */
+export function formatMonthName(value: DateInput, style: "long" | "short" = "long"): string {
+  return new Intl.DateTimeFormat(LOCALE, { month: style, timeZone: TIME_ZONE }).format(
     toDate(value),
   );
 }
