@@ -152,6 +152,13 @@ export function formatMonth(value: DateInput): string {
   }).format(toDate(value));
 }
 
+/** "Aralık" */
+export function formatMonthName(value: DateInput): string {
+  return new Intl.DateTimeFormat(LOCALE, { month: "long", timeZone: TIME_ZONE }).format(
+    toDate(value),
+  );
+}
+
 /** "14:05" */
 export function formatTime(value: DateInput): string {
   return new Intl.DateTimeFormat(LOCALE, {

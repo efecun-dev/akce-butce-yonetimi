@@ -22,3 +22,7 @@ export function parseMonth(param: string | string[] | undefined): MonthKey {
   const value = Array.isArray(param) ? param[0] : param;
   return value && isMonthKey(value) ? value : currentMonth();
 }
+
+/** Ayı adreste taşıyan sayfanın bağlantısı; bu ayın adresi yalındır */
+export const monthHref = (path: string, month: MonthKey): string =>
+  month === currentMonth() ? path : `${path}?ay=${month}`;

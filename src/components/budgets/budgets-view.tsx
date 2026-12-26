@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { buttonClass, Card, MonthNav } from "@/components/ui";
 import { countCopyableBudgets, listBudgets } from "@/lib/budgets";
-import { currentMonth, parseMonth, type MonthKey } from "@/lib/month";
+import { monthHref, parseMonth } from "@/lib/month";
 import { can } from "@/lib/roles";
 import { getWorkspaceContext } from "@/lib/workspaces";
 import { BudgetBoard } from "./budget-board";
-
-const hrefFor = (month: MonthKey) =>
-  month === currentMonth() ? "/butceler" : `/butceler?ay=${month}`;
 
 type BudgetsViewProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -25,7 +22,7 @@ export async function BudgetsView({ searchParams }: BudgetsViewProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <MonthNav month={month} hrefFor={hrefFor} />
+      <MonthNav month={month} hrefFor={(target) => monthHref("/butceler", target)} />
       {budgets.budgeted.length + budgets.unbudgeted.length === 0 ? (
         <Card className="flex flex-col items-center gap-1 py-10 text-center">
           <p className="font-medium">Gider kategorisi yok</p>
