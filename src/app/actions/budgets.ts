@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { budgetSchema } from "@/lib/budget-schema";
-import { removeBudget, setBudget } from "@/lib/budgets";
+import { copyPreviousBudgets, removeBudget, setBudget } from "@/lib/budgets";
 import { isMonthKey } from "@/lib/month";
 import { can } from "@/lib/roles";
 import { getWorkspaceContext } from "@/lib/workspaces";
@@ -13,6 +13,9 @@ export type BudgetFormState = {
   ok?: boolean;
   errors?: { amount?: string; alertThreshold?: string; form?: string };
 };
+
+/** Kopyalanan limit sayısı ya da hata */
+export type CopyBudgetsResult = { ok: true; count: number } | { ok: false; error: string };
 
 const NO_PERMISSION = "Bütçeleri yalnızca sahip ve yöneticiler değiştirebilir.";
 
@@ -66,4 +69,20 @@ export async function clearBudget(categoryId: string, month: string): Promise<Ac
   }
   refresh();
   return { ok: true };
+}
+
+/** Etkin alanda önceki ayın limitlerini, bu ay limiti olmayan kategorilere kopyalar */
+export async function copyBudgets(month: string): Promise<CopyBudgetsResult> {
+  const { active } = await getWorkspaceContext();
+  if (!can(active.role, "settings:write")) return { ok: false, error: NO_PERMISSION };
+  if (!isMonthKey(String(month))) return { ok: false, error: "Ay geçersiz. Sayfayı yenile." };
+  let count: number;
+  try {
+    count = await copyPreviousBudgets(active.id, month);
+  } catch (error) {
+    console.error("Bütçeler kopyalanamadı", error);
+    return { ok: false, error: "Limitler kopyalanamadı. Biraz sonra tekrar dene." };
+  }
+  refresh();
+  return { ok: true, count };
 }

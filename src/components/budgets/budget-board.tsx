@@ -21,8 +21,14 @@ import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/format";
 import type { MonthKey } from "@/lib/month";
 import { BudgetForm } from "./budget-form";
+import { CopyBudgets } from "./copy-budgets";
 
-type BudgetBoardProps = MonthBudgets & { month: MonthKey; canEdit: boolean };
+type BudgetBoardProps = MonthBudgets & {
+  month: MonthKey;
+  canEdit: boolean;
+  /** Önceki aydan kopyalanabilecek limit sayısı */
+  copyable: number;
+};
 
 /** Limiti olan ve olmayan kategoriler; satır limit penceresini açar */
 export function BudgetBoard({
@@ -32,6 +38,7 @@ export function BudgetBoard({
   totalSpent,
   month,
   canEdit,
+  copyable,
 }: BudgetBoardProps) {
   const [editing, setEditing] = useState<BudgetRow | null>(null);
   const close = () => setEditing(null);
@@ -69,7 +76,9 @@ export function BudgetBoard({
         {budgeted.length === 0 ? (
           <p className="text-muted py-6 text-center text-sm">
             {canEdit
-              ? "Bu ay için limit konmamış. Listeden bir kategori seçip limitini yaz."
+              ? copyable > 0
+                ? "Bu ay için limit konmamış. Önceki aydan kopyala ya da listeden kategori seç."
+                : "Bu ay için limit konmamış. Listeden bir kategori seçip limitini yaz."
               : "Bu ay için limit konmamış. Sahip ya da yönetici koyunca burada görünecek."}
           </p>
         ) : (
@@ -89,6 +98,9 @@ export function BudgetBoard({
               </li>
             ))}
           </ul>
+        )}
+        {copyable > 0 && (
+          <CopyBudgets month={month} count={copyable} isEmpty={budgeted.length === 0} />
         )}
       </Card>
 

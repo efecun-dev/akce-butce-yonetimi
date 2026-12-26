@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buttonClass, Card, MonthNav } from "@/components/ui";
-import { listBudgets } from "@/lib/budgets";
+import { countCopyableBudgets, listBudgets } from "@/lib/budgets";
 import { currentMonth, parseMonth, type MonthKey } from "@/lib/month";
 import { can } from "@/lib/roles";
 import { getWorkspaceContext } from "@/lib/workspaces";
@@ -17,8 +17,11 @@ type BudgetsViewProps = {
 export async function BudgetsView({ searchParams }: BudgetsViewProps) {
   const { active } = await getWorkspaceContext();
   const month = parseMonth((await searchParams).ay);
-  const budgets = await listBudgets(active.id, month);
   const canEdit = can(active.role, "settings:write");
+  const [budgets, copyable] = await Promise.all([
+    listBudgets(active.id, month),
+    canEdit ? countCopyableBudgets(active.id, month) : 0,
+  ]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -34,7 +37,13 @@ export async function BudgetsView({ searchParams }: BudgetsViewProps) {
           </Link>
         </Card>
       ) : (
-        <BudgetBoard key={`${active.id}-${month}`} {...budgets} month={month} canEdit={canEdit} />
+        <BudgetBoard
+          key={`${active.id}-${month}`}
+          {...budgets}
+          month={month}
+          canEdit={canEdit}
+          copyable={copyable}
+        />
       )}
     </div>
   );

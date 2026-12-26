@@ -163,6 +163,39 @@ export async function removeBudget(workspaceId: string, categoryId: string, mont
   await getDb().budget.deleteMany({ where: { workspaceId, categoryId, month: monthDate(month) } });
 }
 
+/** Önceki ayda limiti olup bu ayda olmayan, arşivde olmayan kategorilerin limitleri */
+const copyableWhere = (workspaceId: string, month: MonthKey) => ({
+  workspaceId,
+  month: monthDate(shiftMonth(month, -1)),
+  category: {
+    isArchived: false,
+    OR: [{ parentId: null }, { parent: { isArchived: false } }],
+    budgets: { none: { month: monthDate(month) } },
+  },
+});
+
+/** Önceki aydan kopyalanabilecek limit sayısı */
+export const countCopyableBudgets = (workspaceId: string, month: MonthKey): Promise<number> =>
+  getDb().budget.count({ where: copyableWhere(workspaceId, month) });
+
+/**
+ * Önceki ayın limitlerini uyarı eşikleriyle bu aya kopyalar. Bu ay konmuş limitlere dokunmaz.
+ * Kopyalanan limit sayısını döner.
+ */
+export async function copyPreviousBudgets(workspaceId: string, month: MonthKey): Promise<number> {
+  const db = getDb();
+  const previous = await db.budget.findMany({
+    where: copyableWhere(workspaceId, month),
+    select: { categoryId: true, amount: true, alertThreshold: true },
+  });
+  const { count } = await db.budget.createMany({
+    data: previous.map((budget) => ({ ...budget, workspaceId, month: monthDate(month) })),
+    // Aynı anda elle konan limit ya da çift tıklama
+    skipDuplicates: true,
+  });
+  return count;
+}
+
 export type BudgetAlert = { status: "near" | "over"; text: string };
 
 /**

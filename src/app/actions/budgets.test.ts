@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemberRole } from "@/generated/prisma/client";
 import { budgetStatus } from "@/lib/budget-status";
-import { listBudgets } from "@/lib/budgets";
+import { countCopyableBudgets, listBudgets } from "@/lib/budgets";
 import { getDb } from "@/lib/db";
 import { currentMonth, isMonthKey, parseMonth, shiftMonth } from "@/lib/month";
 import { setupTestDb } from "@/test/db";
 import { cacheMock, request } from "@/test/request";
-import { clearBudget, saveBudget } from "./budgets";
+import { clearBudget, copyBudgets, saveBudget } from "./budgets";
 
 vi.mock("next/cache", async () => (await import("@/test/request")).cacheMock);
 vi.mock("next/headers", async () => (await import("@/test/request")).headersMock);
@@ -231,10 +231,69 @@ describe("clearBudget", () => {
   });
 });
 
+describe("copyBudgets", () => {
+  const previous = shiftMonth(month, -1);
+
+  it("önceki ayın limitlerini eşikleriyle kopyalar, bu ay konmuş olana dokunmaz", async () => {
+    await save(ws.food, "100", previous, "50");
+    await save(ws.bills, "500", previous);
+    await save(ws.bills, "750");
+    // Daha eski aylar karışmaz
+    await save(ws.power, "9", shiftMonth(month, -2));
+    expect(await countCopyableBudgets(ws.id, month)).toBe(1);
+    cacheMock.refresh.mockClear();
+
+    expect(await copyBudgets(month)).toEqual({ ok: true, count: 1 });
+    expect(cacheMock.refresh).toHaveBeenCalledOnce();
+    expect((await listBudgets(ws.id, month)).budgeted).toMatchObject([
+      { name: "Faturalar", amount: "750.00", alertThreshold: 80 },
+      { name: "Market", amount: "100.00", alertThreshold: 50 },
+    ]);
+    expect(await budgeted(previous)).toHaveLength(2);
+    expect(await countCopyableBudgets(ws.id, month)).toBe(0);
+    expect(await copyBudgets(month)).toEqual({ ok: true, count: 0 });
+  });
+
+  it("aynı anda iki kez istenince çift kayıt olmaz", async () => {
+    await save(ws.food, "100", previous);
+    const results = await Promise.all([copyBudgets(month), copyBudgets(month)]);
+    expect(results.every((r) => r.ok)).toBe(true);
+    expect(await budgeted()).toEqual([["Market", "100.00"]]);
+  });
+
+  it("arşivdeki kategoriyi ve arşivdeki üstün altını kopyalamaz", async () => {
+    await save(ws.food, "100", previous);
+    await save(ws.power, "100", previous);
+    await archive(ws.food);
+    await archive(ws.bills);
+    expect(await countCopyableBudgets(ws.id, month)).toBe(0);
+    expect(await copyBudgets(month)).toEqual({ ok: true, count: 0 });
+    expect(await budgeted()).toEqual([]);
+  });
+
+  it("yılbaşında aralıktan ocağa kopyalar; bozuk ayı reddeder", async () => {
+    await save(ws.food, "100", "2025-12");
+    expect(await copyBudgets("2026-01")).toEqual({ ok: true, count: 1 });
+    expect(await budgeted("2026-01")).toEqual([["Market", "100.00"]]);
+    expect(await copyBudgets("2026-13")).toMatchObject({ ok: false });
+  });
+
+  it("öbür alanın limitlerini görmez", async () => {
+    await save(ws.food, "100", previous);
+    const other = await createWorkspace(request.userId!);
+    request.workspaceId = other.id;
+    expect(await countCopyableBudgets(other.id, month)).toBe(0);
+    expect(await copyBudgets(month)).toEqual({ ok: true, count: 0 });
+    expect(await budgeted(month, ws.id)).toEqual([]);
+  });
+});
+
 describe("yetki", () => {
   it.each(["MEMBER", "VIEWER"] as const)("%s limitleri değiştiremez", async (role) => {
     await save(ws.food, "100");
+    await save(ws.power, "5", shiftMonth(month, -1));
     await setRole(role);
+    expect(await copyBudgets(month)).toMatchObject({ ok: false });
     expect(await save(ws.food, "200")).toHaveProperty("errors.form");
     expect(await clearBudget(ws.food, month)).toMatchObject({ ok: false });
     expect(await budgeted()).toEqual([["Market", "100.00"]]);
