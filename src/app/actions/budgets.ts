@@ -9,7 +9,10 @@ import { can } from "@/lib/roles";
 import { getWorkspaceContext } from "@/lib/workspaces";
 import type { ActionResult } from "./members";
 
-export type BudgetFormState = { ok?: boolean; errors?: { amount?: string; form?: string } };
+export type BudgetFormState = {
+  ok?: boolean;
+  errors?: { amount?: string; alertThreshold?: string; form?: string };
+};
 
 const NO_PERMISSION = "Bütçeleri yalnızca sahip ve yöneticiler değiştirebilir.";
 
@@ -26,12 +29,14 @@ export async function saveBudget(
     categoryId: text("categoryId"),
     month: text("month"),
     amount: text("amount"),
+    alertThreshold: text("alertThreshold"),
   });
   if (!parsed.success) {
-    const { amount, categoryId, month } = z.flattenError(parsed.error).fieldErrors;
+    const { amount, alertThreshold, categoryId, month } = z.flattenError(parsed.error).fieldErrors;
     return {
       errors: {
         amount: amount?.[0],
+        alertThreshold: alertThreshold?.[0],
         ...((categoryId || month) && { form: "Kategori ya da ay geçersiz. Sayfayı yenile." }),
       },
     };

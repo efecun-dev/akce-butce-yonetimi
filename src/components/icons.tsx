@@ -255,6 +255,13 @@ export const TransferIcon = (p: IconProps) => (
   </Base>
 );
 
+/** Uyarı üçgeni */
+export const AlertIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 4.5L3.5 19h17L12 4.5zM12 10.5v4M12 16.9v.1" />
+  </Base>
+);
+
 /** Dosyadan içe aktarma */
 export const ImportIcon = (p: IconProps) => (
   <Base {...p}>

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemberRole } from "@/generated/prisma/client";
+import { budgetStatus } from "@/lib/budget-status";
 import { listBudgets } from "@/lib/budgets";
 import { getDb } from "@/lib/db";
 import { currentMonth, isMonthKey, parseMonth, shiftMonth } from "@/lib/month";
@@ -47,11 +48,12 @@ async function createWorkspace(userId: string) {
   };
 }
 
-const save = (categoryId: string, amount: string, inMonth = month) => {
+const save = (categoryId: string, amount: string, inMonth = month, threshold = "80") => {
   const data = new FormData();
   data.set("categoryId", categoryId);
   data.set("month", inMonth);
   data.set("amount", amount);
+  data.set("alertThreshold", threshold);
   return saveBudget({}, data);
 };
 /** [ad, tutar] */
@@ -191,6 +193,30 @@ describe("harcanan", () => {
       totalSpent: "80.00",
       budgeted: [{ spent: "80.00" }, { spent: "80.00", isNested: true }],
     });
+  });
+});
+
+describe("uyarı", () => {
+  it("eşiğe ulaşınca yaklaşıldı, geçince aşıldı der; 100 yalnızca aşılınca", () => {
+    expect(budgetStatus(7999, 10000, 80)).toBe("ok");
+    expect(budgetStatus(8000, 10000, 80)).toBe("near");
+    expect(budgetStatus(10000, 10000, 80)).toBe("near");
+    expect(budgetStatus(10001, 10000, 80)).toBe("over");
+    expect(budgetStatus(10000, 10000, 100)).toBe("ok");
+    expect(budgetStatus(10001, 10000, 100)).toBe("over");
+  });
+
+  it("eşik kategoriye göre kaydedilir, listede olmayan değer reddedilir", async () => {
+    await save(ws.food, "100", month, "50");
+    expect(await listBudgets(ws.id, month)).toMatchObject({
+      budgeted: [{ alertThreshold: 50, status: "ok" }],
+    });
+    for (const bad of ["", "0", "101", "55", "abc"]) {
+      expect(await save(ws.food, "100", month, bad)).toHaveProperty(
+        "errors.alertThreshold",
+        expect.any(String),
+      );
+    }
   });
 });
 

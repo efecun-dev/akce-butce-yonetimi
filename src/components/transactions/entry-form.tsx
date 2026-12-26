@@ -13,7 +13,16 @@ import {
 import { accountTypeIcon } from "@/components/accounts/account-type-icon";
 import { FormAlert } from "@/components/auth/form-alert";
 import { CategoryIcon } from "@/components/categories/category-icon";
-import { Button, Checkbox, DatePicker, Input, Segmented, Select, useToast } from "@/components/ui";
+import {
+  Button,
+  Checkbox,
+  DatePicker,
+  Input,
+  Segmented,
+  Select,
+  useToast,
+  WarningLine,
+} from "@/components/ui";
 import { todayKey, type DateKey } from "@/lib/calendar";
 import { cn } from "@/lib/cn";
 import { formatAmountText, formatMoney, parseMoney } from "@/lib/format";
@@ -118,7 +127,7 @@ export function EntryForm({ data, entry, rule, onDone }: EntryFormProps) {
         return next;
       }
       if (initial) {
-        toast("Değişiklikler kaydedildi");
+        toast("Değişiklikler kaydedildi", next.budgetAlert);
         onDone();
         return next;
       }
@@ -133,7 +142,7 @@ export function EntryForm({ data, entry, rule, onDone }: EntryFormProps) {
         setEndDate(null);
         amountRef.current?.focus();
       } else {
-        toast(message);
+        toast(message, next.budgetAlert);
         onDone();
       }
       return next;
@@ -269,9 +278,10 @@ export function EntryForm({ data, entry, rule, onDone }: EntryFormProps) {
         error={errors?.note}
       />
 
-      <p role="status" className="text-income text-sm empty:hidden">
-        {saved}
-      </p>
+      <div role="status" className="flex flex-col gap-1 text-sm empty:hidden">
+        {saved && <span className="text-income">{saved}</span>}
+        {saved && state.budgetAlert && <WarningLine {...state.budgetAlert} />}
+      </div>
       {initial && confirming ? (
         <DeleteConfirm
           {...(rule ? ruleDeletion : entryDeletion)}

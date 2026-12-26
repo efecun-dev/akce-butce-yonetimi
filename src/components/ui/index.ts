@@ -14,4 +14,4 @@ export { Pagination } from "./pagination";
 export { ProgressBar } from "./progress-bar";
 export { Segmented } from "./segmented";
 export { Select, SelectControl, type SelectOption } from "./select";
-export { ToastProvider, useToast } from "./toast";
+export { ToastProvider, useToast, WarningLine } from "./toast";

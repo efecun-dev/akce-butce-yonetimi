@@ -3,10 +3,19 @@
 import { useActionState, useState, useTransition } from "react";
 import { clearBudget, saveBudget, type BudgetFormState } from "@/app/actions/budgets";
 import { FormAlert } from "@/components/auth/form-alert";
-import { Button, Input, useToast } from "@/components/ui";
+import { Button, Input, Select, useToast } from "@/components/ui";
 import type { BudgetRow } from "@/lib/budgets";
+import { alertThresholds } from "@/lib/budget-status";
 import { formatAmountText, formatMoney, formatMonth, parseMoney } from "@/lib/format";
 import { firstDay, type MonthKey } from "@/lib/month";
+
+/** Yüzde ekleri okunuşa göre: %50’si, %60’ı */
+const suffixes = { 50: "’si", 60: "’ı", 70: "’i", 80: "’i", 90: "’ı" };
+const thresholdOptions = alertThresholds.map((value) => ({
+  value: String(value),
+  label:
+    value === 100 ? "Yalnızca limit aşılınca" : `Limitin %${value}${suffixes[value]} harcanınca`,
+}));
 
 type BudgetFormProps = { row: BudgetRow; month: MonthKey; onDone: () => void };
 
@@ -60,6 +69,14 @@ export function BudgetForm({ row, month, onDone }: BudgetFormProps) {
         onBlur={() => setAmount((text) => formatAmountText(text))}
         error={state.errors?.amount}
         inputClassName="h-control-lg text-base font-semibold tabular-nums"
+      />
+      <Select
+        id="budget-threshold"
+        name="alertThreshold"
+        label="Uyarı"
+        defaultValue={String(row.alertThreshold)}
+        options={thresholdOptions}
+        error={state.errors?.alertThreshold}
       />
       <div className="mt-1 flex justify-end gap-2">
         {row.amount !== null && (

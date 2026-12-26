@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemberRole } from "@/generated/prisma/client";
 import { addDays, todayKey } from "@/lib/calendar";
+import { setBudget } from "@/lib/budgets";
 import { getDb } from "@/lib/db";
+import { monthOf } from "@/lib/month";
 import { setupTestDb } from "@/test/db";
 import { cacheMock, request } from "@/test/request";
 import { checkImport, saveImport } from "./imports";
@@ -131,6 +133,83 @@ describe("addEntry", () => {
     });
     expect(log).toHaveBeenCalledOnce();
     log.mockRestore();
+  });
+});
+
+describe("limit uyarısı", () => {
+  const limit = (categoryId: string, amount: string, date = today) =>
+    setBudget(ws.id, {
+      categoryId,
+      month: monthOf(date),
+      amount: Number(amount) * 100,
+      alertThreshold: 80,
+    });
+  const alertOf = async (fields: Record<string, string>) => {
+    const result = await add(fields);
+    expect(result.ok).toBe(true);
+    return result.budgetAlert;
+  };
+
+  it("gider eşiğe ulaşınca ve limiti geçince uyarır", async () => {
+    expect(await alertOf({ amount: "10" })).toBeUndefined();
+    await limit(ws.food, "110");
+    expect(await alertOf({ amount: "50" })).toBeUndefined();
+    expect(await alertOf({ amount: "40" })).toEqual({
+      status: "near",
+      text: "Market: limite ₺10 kaldı",
+    });
+    expect(await alertOf({ amount: "10" })).toEqual({
+      status: "near",
+      text: "Market: limit doldu",
+    });
+    expect(await alertOf({ amount: "25,50" })).toEqual({
+      status: "over",
+      text: "Market: limit ₺25,50 aşıldı",
+    });
+  });
+
+  it("alt kategorideki gider üstünün limitini de uyarır; aşılan önce gelir", async () => {
+    const child = await getDb().category.create({
+      data: { workspaceId: ws.id, name: "Manav", kind: "EXPENSE", parentId: ws.food },
+    });
+    await limit(ws.food, "100");
+    expect(await alertOf({ categoryId: child.id, amount: "90" })).toMatchObject({
+      status: "near",
+      text: "Market: limite ₺10 kaldı",
+    });
+    await limit(child.id, "95");
+    expect(await alertOf({ categoryId: child.id, amount: "5" })).toEqual({
+      status: "near",
+      text: "Manav: limit doldu",
+    });
+    // Alt kategori de eşikte ama üstü aşıldı
+    await limit(child.id, "110");
+    expect(await alertOf({ categoryId: child.id, amount: "6" })).toEqual({
+      status: "over",
+      text: "Market: limit ₺1 aşıldı",
+    });
+  });
+
+  it("başka ayın giderinde o ayın limitine bakar ve ayı yazar", async () => {
+    await limit(ws.food, "100");
+    expect(await alertOf({ date: "2026-02-10", amount: "500" })).toBeUndefined();
+    await limit(ws.food, "100", "2026-02-01");
+    expect((await alertOf({ date: "2026-02-10", amount: "1" }))?.text).toBe(
+      "Market, Şubat 2026: limit ₺401 aşıldı",
+    );
+  });
+
+  it("transferde ve ileri tarihte başlayan tekrarda uyarmaz, düzenlemede uyarır", async () => {
+    await limit(ws.food, "100");
+    await add({ amount: "99" });
+    expect(await alertOf({ type: "TRANSFER", toAccountId: ws.cash })).toBeUndefined();
+    expect(
+      await alertOf({ date: addDays(today, 1), frequency: "YEARLY", endDate: "" }),
+    ).toBeUndefined();
+    const [{ id }] = await transactions();
+    expect(await editEntry(id, {}, form({ amount: "101" }))).toMatchObject({
+      budgetAlert: { status: "over" },
+    });
   });
 });
 

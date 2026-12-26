@@ -2,10 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { CategoryBadge } from "@/components/categories/category-icon";
-import { PlusIcon } from "@/components/icons";
+import { AlertIcon, PlusIcon } from "@/components/icons";
 import { withArchiveLabel } from "@/components/transactions/archive-label";
 import {
   Amount,
+  Badge,
   Card,
   CardDescription,
   CardHeader,
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui";
 import type { BudgetRow, MonthBudgets } from "@/lib/budgets";
 import { fromKurus, toKurus } from "@/lib/account-balance";
+import type { BudgetStatus } from "@/lib/budget-status";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/format";
 import type { MonthKey } from "@/lib/month";
@@ -33,6 +35,9 @@ export function BudgetBoard({
 }: BudgetBoardProps) {
   const [editing, setEditing] = useState<BudgetRow | null>(null);
   const close = () => setEditing(null);
+  const countOf = (status: BudgetStatus) => budgeted.filter((r) => r.status === status).length;
+  const over = countOf("over");
+  const near = countOf("near");
   const showUnbudgeted = canEdit && unbudgeted.length > 0;
 
   return (
@@ -45,10 +50,20 @@ export function BudgetBoard({
               {budgeted.length > 0 ? `${budgeted.length} kategoride limit var` : "Limit yok"}
             </CardDescription>
           </div>
+          <div className="flex shrink-0 gap-1.5 self-start">
+            {over > 0 && <Badge tone="error">{over} limit aşıldı</Badge>}
+            {near > 0 && <Badge tone="warn">{near} limite yaklaşıldı</Badge>}
+          </div>
         </CardHeader>
         {budgeted.length > 0 && (
           <div className="border-line mb-2 border-b pb-3">
-            <BudgetProgress label="Toplam" spent={totalSpent} limit={total} isLarge />
+            <BudgetProgress
+              label="Toplam"
+              spent={totalSpent}
+              limit={total}
+              status={toKurus(totalSpent) > toKurus(total) ? "over" : "ok"}
+              isLarge
+            />
           </div>
         )}
         {budgeted.length === 0 ? (
@@ -68,7 +83,7 @@ export function BudgetBoard({
                     detail={row.isNested ? `${row.parentName} limitinin içinde` : row.parentName}
                     spent={row.spent}
                     limit={row.amount ?? "0"}
-                    color={row.color}
+                    status={row.status}
                   />
                 </RowShell>
               </li>
@@ -135,18 +150,24 @@ function RowShell({ onClick, children }: { onClick?: () => void; children: React
   );
 }
 
+const statusClass: Record<BudgetStatus, string> = {
+  ok: "",
+  near: "text-warn font-medium",
+  over: "text-error font-medium",
+};
+
 type BudgetProgressProps = {
   label: string;
   /** Adın yanında küçük açıklama: üst kategori */
   detail?: string | null;
   spent: string;
   limit: string;
-  color?: string | null;
+  status: BudgetStatus;
   isLarge?: boolean;
 };
 
 /** Ad, harcanan / limit, çubuk ve kalan (ya da aşılan) tutar */
-function BudgetProgress({ label, detail, spent, limit, color, isLarge }: BudgetProgressProps) {
+function BudgetProgress({ label, detail, spent, limit, status, isLarge }: BudgetProgressProps) {
   const left = toKurus(limit) - toKurus(spent);
   const ratio = toKurus(spent) / toKurus(limit);
   // Yuvarlanınca %100 görünüp hâlâ kalan varmış gibi olmasın
@@ -166,10 +187,11 @@ function BudgetProgress({ label, detail, spent, limit, color, isLarge }: BudgetP
           / <Amount value={limit} />
         </span>
       </span>
-      <ProgressBar ratio={ratio} color={color} />
+      <ProgressBar ratio={ratio} status={status} />
       <span className="text-muted flex justify-between gap-3 text-xs">
         <span>{percent} harcandı</span>
-        <span className={cn(left < 0 && "text-text font-medium")}>
+        <span className={cn("flex items-center gap-1", statusClass[status])}>
+          {status !== "ok" && <AlertIcon width={13} height={13} />}
           {left < 0
             ? `${formatMoney(fromKurus(-left))} aşıldı`
             : left === 0

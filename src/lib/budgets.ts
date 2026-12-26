@@ -1,14 +1,18 @@
 import "server-only";
 import { fromKurus, toKurus } from "@/lib/account-balance";
 import type { BudgetInput } from "@/lib/budget-schema";
+import { budgetStatus, DEFAULT_THRESHOLD, type BudgetStatus } from "@/lib/budget-status";
 import { getDb } from "@/lib/db";
-import { firstDay, shiftMonth, type MonthKey } from "@/lib/month";
+import type { DateKey } from "@/lib/calendar";
+import { formatMoney, formatMonth } from "@/lib/format";
+import { currentMonth, firstDay, monthOf, shiftMonth, type MonthKey } from "@/lib/month";
 
 export type BudgetRow = {
   categoryId: string;
   name: string;
   icon: string | null;
   color: string | null;
+  parentId: string | null;
   /** Alt kategoride üst kategorinin adı */
   parentName: string | null;
   /** Kendisi ya da üst kategorisi arşivde */
@@ -19,6 +23,10 @@ export type BudgetRow = {
   spent: string;
   /** Üst kategorinin de limiti var: bu limit onun içindedir, toplama ayrıca katılmaz */
   isNested: boolean;
+  /** Harcama limitin bu yüzdesine ulaşınca uyarılır; 100 ise yalnızca aşılınca */
+  alertThreshold: number;
+  /** Limiti yoksa hep "ok" */
+  status: BudgetStatus;
 };
 
 export type MonthBudgets = {
@@ -61,7 +69,10 @@ export async function listBudgets(workspaceId: string, month: MonthKey): Promise
         icon: true,
         color: true,
         isArchived: true,
-        budgets: { where: { month: monthDate(month) }, select: { amount: true } },
+        budgets: {
+          where: { month: monthDate(month) },
+          select: { amount: true, alertThreshold: true },
+        },
       },
     }),
     monthSpending(workspaceId, month),
@@ -74,17 +85,25 @@ export async function listBudgets(workspaceId: string, month: MonthKey): Promise
       (sum, categoryId) => sum + (spending.get(categoryId) ?? 0),
       0,
     );
-  const toRow = (category: Category, parent: Category | null): BudgetRow => ({
-    categoryId: category.id,
-    name: category.name,
-    icon: category.icon,
-    color: category.color,
-    parentName: parent?.name ?? null,
-    isArchived: category.isArchived || (parent?.isArchived ?? false),
-    amount: category.budgets[0]?.amount.toFixed(2) ?? null,
-    spent: fromKurus(spentOn(category)),
-    isNested: category.budgets.length > 0 && (parent?.budgets.length ?? 0) > 0,
-  });
+  const toRow = (category: Category, parent: Category | null): BudgetRow => {
+    const budget = category.budgets.at(0);
+    const spent = spentOn(category);
+    const alertThreshold = budget?.alertThreshold ?? DEFAULT_THRESHOLD;
+    return {
+      categoryId: category.id,
+      parentId: category.parentId,
+      name: category.name,
+      icon: category.icon,
+      color: category.color,
+      parentName: parent?.name ?? null,
+      isArchived: category.isArchived || (parent?.isArchived ?? false),
+      amount: budget?.amount.toFixed(2) ?? null,
+      spent: fromKurus(spent),
+      isNested: budget !== undefined && (parent?.budgets.length ?? 0) > 0,
+      alertThreshold,
+      status: budget ? budgetStatus(spent, toKurus(budget.amount), alertThreshold) : "ok",
+    };
+  };
   const rows = categories
     .filter((c) => c.parentId === null)
     .flatMap((parent) => [
@@ -111,7 +130,7 @@ export async function listBudgets(workspaceId: string, month: MonthKey): Promise
  */
 export async function setBudget(
   workspaceId: string,
-  { categoryId, month, amount }: BudgetInput,
+  { categoryId, month, amount, alertThreshold }: BudgetInput,
 ): Promise<boolean> {
   const db = getDb();
   const date = monthDate(month);
@@ -130,7 +149,7 @@ export async function setBudget(
   });
   if (!category) return false;
 
-  const data = { amount: fromKurus(amount) };
+  const data = { amount: fromKurus(amount), alertThreshold };
   await db.budget.upsert({
     where: { categoryId_month: { categoryId, month: date } },
     create: { ...data, workspaceId, categoryId, month: date },
@@ -142,4 +161,34 @@ export async function setBudget(
 /** Kategorinin o aydaki limitini kaldırır; işlemlere dokunmaz */
 export async function removeBudget(workspaceId: string, categoryId: string, month: MonthKey) {
   await getDb().budget.deleteMany({ where: { workspaceId, categoryId, month: monthDate(month) } });
+}
+
+export type BudgetAlert = { status: "near" | "over"; text: string };
+
+/**
+ * Gider girilince gösterilecek uyarı: kategorinin ya da üst kategorisinin limiti o ay eşiğe
+ * ulaştıysa. İkisi birden ulaştıysa aşılan, yoksa kategorinin kendisi yazılır.
+ */
+export async function getBudgetAlert(
+  workspaceId: string,
+  categoryId: string,
+  date: DateKey,
+): Promise<BudgetAlert | null> {
+  const month = monthOf(date);
+  const { budgeted, unbudgeted } = await listBudgets(workspaceId, month);
+  const own = [...budgeted, ...unbudgeted].find((row) => row.categoryId === categoryId);
+  const related = [own, budgeted.find((row) => row.categoryId === own?.parentId)];
+  const row =
+    related.find((r) => r?.status === "over") ?? related.find((r) => r?.status === "near");
+  if (!row || row.status === "ok") return null;
+
+  const name = month === currentMonth() ? row.name : `${row.name}, ${formatMonth(firstDay(month))}`;
+  const left = toKurus(row.amount) - toKurus(row.spent);
+  const detail =
+    left < 0
+      ? `limit ${formatMoney(fromKurus(-left))} aşıldı`
+      : left === 0
+        ? "limit doldu"
+        : `limite ${formatMoney(fromKurus(left))} kaldı`;
+  return { status: row.status, text: `${name}: ${detail}` };
 }

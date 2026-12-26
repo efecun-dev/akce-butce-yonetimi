@@ -3,6 +3,8 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import type { ActionResult } from "@/app/actions/members";
+import { getBudgetAlert, type BudgetAlert } from "@/lib/budgets";
+import { todayKey } from "@/lib/calendar";
 import { recurrenceSchema, type RecurrenceInput } from "@/lib/recurrence";
 import {
   createRecurring,
@@ -21,7 +23,12 @@ import {
 } from "@/lib/transactions";
 import { getWorkspaceContext } from "@/lib/workspaces";
 
-export type EntryFormState = { ok?: boolean; errors?: EntryErrors };
+export type EntryFormState = {
+  ok?: boolean;
+  errors?: EntryErrors;
+  /** Kaydedilen gider limiti zorladıysa */
+  budgetAlert?: BudgetAlert;
+};
 
 /** Etkin alana gelir, gider ya da transfer ekler; "Tekrar" seçildiyse tekrarlayan işlem kurar */
 export async function addEntry(_prev: EntryFormState, formData: FormData): Promise<EntryFormState> {
@@ -29,7 +36,7 @@ export async function addEntry(_prev: EntryFormState, formData: FormData): Promi
   if (!can(active.role, "transactions:write")) {
     return { errors: { form: "İzleyiciler işlem ekleyemez." } };
   }
-  return saveEntry(formData, (entry) => createEntry(active.id, user.id, entry), {
+  return saveEntry(active.id, formData, (entry) => createEntry(active.id, user.id, entry), {
     saveRepeating: (entry, recurrence) => createRecurring(active.id, user.id, entry, recurrence),
   });
 }
@@ -44,7 +51,7 @@ export async function editEntry(
   if (!can(active.role, "transactions:write")) {
     return { errors: { form: "İzleyiciler işlem düzenleyemez." } };
   }
-  return saveEntry(formData, (entry) => updateEntry(active.id, String(id), entry));
+  return saveEntry(active.id, formData, (entry) => updateEntry(active.id, String(id), entry));
 }
 
 /** Etkin alandaki işlemi kalıcı olarak siler */
@@ -74,7 +81,7 @@ export async function editRecurring(
   if (!can(active.role, "transactions:write")) {
     return { errors: { form: "İzleyiciler tekrarlayan işlemleri düzenleyemez." } };
   }
-  return saveEntry(formData, null, {
+  return saveEntry(active.id, formData, null, {
     saveRepeating: (entry, recurrence) => updateRecurring(active.id, String(id), entry, recurrence),
   });
 }
@@ -111,6 +118,7 @@ export async function removeRecurring(id: string): Promise<ActionResult> {
  * seçilmediyse save çalışır; save null ise tekrar zorunludur.
  */
 async function saveEntry(
+  workspaceId: string,
   formData: FormData,
   save: ((entry: EntryInput) => Promise<EntryResult>) | null,
   options: {
@@ -154,5 +162,18 @@ async function saveEntry(
   }
 
   refresh();
-  return { ok: true };
+  // İleri tarihte başlayan tekrar henüz gider eklemedi
+  const isSpent = !recurrence || parsed.data.date <= todayKey();
+  return { ok: true, budgetAlert: isSpent ? await findAlert(workspaceId, parsed.data) : undefined };
+}
+
+/** Uyarı hesaplanamazsa kayıt yine başarılıdır */
+async function findAlert(workspaceId: string, entry: EntryInput) {
+  if (entry.type !== "EXPENSE") return undefined;
+  try {
+    return (await getBudgetAlert(workspaceId, entry.categoryId, entry.date)) ?? undefined;
+  } catch (error) {
+    console.error("Limit uyarısı hesaplanamadı", error);
+    return undefined;
+  }
 }
