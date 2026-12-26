@@ -19,21 +19,23 @@ export const maxDate = () => addMonths(todayKey(), 12);
 
 export const NOTE_MAX = 200;
 
+/** Sıfırdan büyük tutar: kullanıcının yazdığı metin ("1.250,50") kuruşa çevrilir */
+export const amountField = z.string().transform((text, ctx) => {
+  const fail = (message: string) => {
+    ctx.addIssue({ code: "custom", message });
+    return z.NEVER;
+  };
+  if (text.trim() === "") return fail("Tutarı yaz.");
+  const value = parseMoney(text);
+  if (value === null) return fail("Tutarı 1.250,50 gibi yaz.");
+  if (value <= 0) return fail("Tutar sıfırdan büyük olmalı.");
+  if (value > MAX_KURUS / 100) return fail("Tutar çok büyük.");
+  return toKurus(value);
+});
+
 /** Her türde bulunan alanlar */
 const commonFields = {
-  /** Kullanıcının yazdığı metin ("1.250,50") kuruşa çevrilir */
-  amount: z.string().transform((text, ctx) => {
-    const fail = (message: string) => {
-      ctx.addIssue({ code: "custom", message });
-      return z.NEVER;
-    };
-    if (text.trim() === "") return fail("Tutarı yaz.");
-    const value = parseMoney(text);
-    if (value === null) return fail("Tutarı 1.250,50 gibi yaz.");
-    if (value <= 0) return fail("Tutar sıfırdan büyük olmalı.");
-    if (value > MAX_KURUS / 100) return fail("Tutar çok büyük.");
-    return toKurus(value);
-  }),
+  amount: amountField,
   date: z
     .string()
     .refine(isDateKey, { error: "Bir tarih seç.", abort: true })

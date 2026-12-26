@@ -9,6 +9,7 @@ export { DatePicker } from "./date-picker";
 export { Dialog } from "./dialog";
 export { IconBadge, iconTint } from "./icon-badge";
 export { Input } from "./input";
+export { MonthNav } from "./month-nav";
 export { Pagination } from "./pagination";
 export { Segmented } from "./segmented";
 export { Select, SelectControl, type SelectOption } from "./select";

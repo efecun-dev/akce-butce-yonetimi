@@ -90,6 +90,16 @@ export function parseMoney(input: string): number | null {
   return negative ? -n : n;
 }
 
+/** Tutar kutusunda anlaşılan tutarı Türkçe yazar: "1250.5" → "1.250,50"; anlaşılmayanı olduğu gibi bırakır */
+export function formatAmountText(text: string): string {
+  const value = parseMoney(text);
+  if (value === null) return text;
+  return new Intl.NumberFormat(LOCALE, {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 /** %22,0 biçiminde yüzde. value oran olarak verilir: 0.22 → %22,0 */
 export function formatPercent(ratio: number, fractionDigits = 1): string {
   return new Intl.NumberFormat(LOCALE, {

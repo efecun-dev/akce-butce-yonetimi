@@ -16,7 +16,7 @@ import { CategoryIcon } from "@/components/categories/category-icon";
 import { Button, Checkbox, DatePicker, Input, Segmented, Select, useToast } from "@/components/ui";
 import { todayKey, type DateKey } from "@/lib/calendar";
 import { cn } from "@/lib/cn";
-import { formatMoney, parseMoney } from "@/lib/format";
+import { formatAmountText, formatMoney, parseMoney } from "@/lib/format";
 import { frequencyInfo, type Frequency } from "@/lib/recurrence";
 import type { RecurringSummary } from "@/lib/recurring";
 import {
@@ -330,14 +330,4 @@ function MissingSetup({
       sayfasından eklenmeli.
     </p>
   );
-}
-
-/** Anlaşılan tutarı Türkçe biçimde yazar; anlaşılmayanı olduğu gibi bırakır */
-function formatAmountText(text: string) {
-  const value = parseMoney(text);
-  if (value === null) return text;
-  return new Intl.NumberFormat("tr-TR", {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(value);
 }
