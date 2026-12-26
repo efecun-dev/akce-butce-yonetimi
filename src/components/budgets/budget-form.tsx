@@ -50,7 +50,7 @@ export function BudgetForm({ row, month, onDone }: BudgetFormProps) {
         id="budget-amount"
         name="amount"
         label="Aylık limit (₺)"
-        hint={`${formatMonth(firstDay(month))} için geçerli${row.parentName ? "" : "; alt kategorilerin harcamaları da sayılır"}.`}
+        hint={`${formatMonth(firstDay(month))} için geçerli${row.parentName ? "" : "; alt kategorilerin harcamaları da sayılır"}. O ay ${formatMoney(row.spent)} harcandı.`}
         data-autofocus
         placeholder="0,00"
         inputMode="decimal"

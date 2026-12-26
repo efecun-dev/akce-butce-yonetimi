@@ -11,6 +11,7 @@ export { IconBadge, iconTint } from "./icon-badge";
 export { Input } from "./input";
 export { MonthNav } from "./month-nav";
 export { Pagination } from "./pagination";
+export { ProgressBar } from "./progress-bar";
 export { Segmented } from "./segmented";
 export { Select, SelectControl, type SelectOption } from "./select";
 export { ToastProvider, useToast } from "./toast";

@@ -124,6 +124,76 @@ describe("listBudgets", () => {
   });
 });
 
+describe("harcanan", () => {
+  it("ayın ilk ve son gününü, alt kategoriyi ve ileri tarihi sayar; başkasını saymaz", async () => {
+    const db = getDb();
+    const bank = await db.financeAccount.create({
+      data: { workspaceId: ws.id, name: "Vadesiz", type: "BANK" },
+    });
+    const card = await db.financeAccount.create({
+      data: { workspaceId: ws.id, name: "Kart", type: "CREDIT_CARD" },
+    });
+    const spend = (categoryId: string, amount: string, date: string) => ({
+      workspaceId: ws.id,
+      accountId: bank.id,
+      type: "EXPENSE" as const,
+      categoryId,
+      amount,
+      date: new Date(date),
+    });
+    await db.transaction.createMany({
+      data: [
+        spend(ws.bills, "100.10", "2026-02-01"),
+        spend(ws.power, "200.20", "2026-02-28"),
+        spend(ws.food, "50", "2026-02-10"),
+        spend(ws.food, "999", "2026-01-31"),
+        spend(ws.food, "999", "2026-03-01"),
+        { ...spend(ws.salary, "999", "2026-02-10"), type: "INCOME" },
+        {
+          ...spend(ws.food, "999", "2026-02-10"),
+          type: "TRANSFER",
+          categoryId: null,
+          toAccountId: card.id,
+        },
+      ],
+    });
+    // Arşivlenen alt kategorinin harcaması üstünde kalır
+    await archive(ws.power);
+    await save(ws.bills, "250", "2026-02");
+    expect(await listBudgets(ws.id, "2026-02")).toMatchObject({
+      total: "250.00",
+      totalSpent: "300.30",
+      budgeted: [{ name: "Faturalar", spent: "300.30" }],
+      unbudgeted: [{ name: "Market", spent: "50.00" }],
+    });
+  });
+
+  it("iç içe limitin harcaması toplama iki kez girmez", async () => {
+    const db = getDb();
+    const bank = await db.financeAccount.create({
+      data: { workspaceId: ws.id, name: "Vadesiz", type: "BANK" },
+    });
+    await db.transaction.create({
+      data: {
+        workspaceId: ws.id,
+        accountId: bank.id,
+        type: "EXPENSE",
+        categoryId: ws.power,
+        amount: "80",
+        date: new Date("2026-02-10"),
+      },
+    });
+    await save(ws.power, "100", "2026-02");
+    expect(await listBudgets(ws.id, "2026-02")).toMatchObject({ totalSpent: "80.00" });
+    await save(ws.bills, "500", "2026-02");
+    expect(await listBudgets(ws.id, "2026-02")).toMatchObject({
+      total: "500.00",
+      totalSpent: "80.00",
+      budgeted: [{ spent: "80.00" }, { spent: "80.00", isNested: true }],
+    });
+  });
+});
+
 describe("clearBudget", () => {
   it("yalnızca o ayın limitini kaldırır", async () => {
     await save(ws.food, "100");

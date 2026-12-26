@@ -4,16 +4,33 @@ import { useState, type ReactNode } from "react";
 import { CategoryBadge } from "@/components/categories/category-icon";
 import { PlusIcon } from "@/components/icons";
 import { withArchiveLabel } from "@/components/transactions/archive-label";
-import { Amount, Card, CardDescription, CardHeader, CardTitle, Dialog } from "@/components/ui";
+import {
+  Amount,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Dialog,
+  ProgressBar,
+} from "@/components/ui";
 import type { BudgetRow, MonthBudgets } from "@/lib/budgets";
+import { fromKurus, toKurus } from "@/lib/account-balance";
 import { cn } from "@/lib/cn";
+import { formatMoney, formatPercent } from "@/lib/format";
 import type { MonthKey } from "@/lib/month";
 import { BudgetForm } from "./budget-form";
 
 type BudgetBoardProps = MonthBudgets & { month: MonthKey; canEdit: boolean };
 
 /** Limiti olan ve olmayan kategoriler; satır limit penceresini açar */
-export function BudgetBoard({ budgeted, unbudgeted, total, month, canEdit }: BudgetBoardProps) {
+export function BudgetBoard({
+  budgeted,
+  unbudgeted,
+  total,
+  totalSpent,
+  month,
+  canEdit,
+}: BudgetBoardProps) {
   const [editing, setEditing] = useState<BudgetRow | null>(null);
   const close = () => setEditing(null);
   const showUnbudgeted = canEdit && unbudgeted.length > 0;
@@ -28,13 +45,12 @@ export function BudgetBoard({ budgeted, unbudgeted, total, month, canEdit }: Bud
               {budgeted.length > 0 ? `${budgeted.length} kategoride limit var` : "Limit yok"}
             </CardDescription>
           </div>
-          {budgeted.length > 0 && (
-            <p className="text-right">
-              <span className="text-muted block text-xs">Aylık toplam</span>
-              <Amount value={total} className="text-base font-semibold" />
-            </p>
-          )}
         </CardHeader>
+        {budgeted.length > 0 && (
+          <div className="border-line mb-2 border-b pb-3">
+            <BudgetProgress label="Toplam" spent={totalSpent} limit={total} isLarge />
+          </div>
+        )}
         {budgeted.length === 0 ? (
           <p className="text-muted py-6 text-center text-sm">
             {canEdit
@@ -46,8 +62,14 @@ export function BudgetBoard({ budgeted, unbudgeted, total, month, canEdit }: Bud
             {budgeted.map((row) => (
               <li key={row.categoryId} className={cn(row.isNested && "pl-6")}>
                 <RowShell onClick={canEdit ? () => setEditing(row) : undefined}>
-                  <CategoryName row={row} />
-                  <Amount value={row.amount ?? 0} className="text-sm font-semibold" />
+                  <CategoryBadge icon={row.icon} color={row.color} />
+                  <BudgetProgress
+                    label={withArchiveLabel(row)}
+                    detail={row.isNested ? `${row.parentName} limitinin içinde` : row.parentName}
+                    spent={row.spent}
+                    limit={row.amount ?? "0"}
+                    color={row.color}
+                  />
                 </RowShell>
               </li>
             ))}
@@ -67,7 +89,18 @@ export function BudgetBoard({ budgeted, unbudgeted, total, month, canEdit }: Bud
             {unbudgeted.map((row) => (
               <li key={row.categoryId} className="min-w-0">
                 <RowShell onClick={() => setEditing(row)}>
-                  <CategoryName row={row} />
+                  <CategoryBadge icon={row.icon} color={row.color} />
+                  <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                    <span className="truncate text-sm font-medium">{row.name}</span>
+                    <span className="text-muted truncate text-xs">
+                      {[
+                        row.parentName,
+                        Number(row.spent) > 0 && `${formatMoney(row.spent)} harcandı`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </span>
                   <PlusIcon width={16} height={16} className="text-muted shrink-0" />
                 </RowShell>
               </li>
@@ -102,15 +135,48 @@ function RowShell({ onClick, children }: { onClick?: () => void; children: React
   );
 }
 
-function CategoryName({ row }: { row: BudgetRow }) {
-  const detail = row.isNested ? `${row.parentName} limitinin içinde` : row.parentName;
+type BudgetProgressProps = {
+  label: string;
+  /** Adın yanında küçük açıklama: üst kategori */
+  detail?: string | null;
+  spent: string;
+  limit: string;
+  color?: string | null;
+  isLarge?: boolean;
+};
+
+/** Ad, harcanan / limit, çubuk ve kalan (ya da aşılan) tutar */
+function BudgetProgress({ label, detail, spent, limit, color, isLarge }: BudgetProgressProps) {
+  const left = toKurus(limit) - toKurus(spent);
+  const ratio = toKurus(spent) / toKurus(limit);
+  // Yuvarlanınca %100 görünüp hâlâ kalan varmış gibi olmasın
+  const percent = formatPercent(Math.floor(ratio * 100) / 100, 0);
   return (
-    <>
-      <CategoryBadge icon={row.icon} color={row.color} />
-      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate text-sm font-medium">{withArchiveLabel(row)}</span>
-        {detail && <span className="text-muted truncate text-xs">{detail}</span>}
+    <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 truncate text-sm font-medium">
+          {label}
+          {detail && <span className="text-muted text-xs font-normal"> · {detail}</span>}
+        </span>
+        <span className="text-muted shrink-0 text-xs">
+          <Amount
+            value={spent}
+            className={cn("text-text font-semibold", isLarge ? "text-base" : "text-sm")}
+          />{" "}
+          / <Amount value={limit} />
+        </span>
       </span>
-    </>
+      <ProgressBar ratio={ratio} color={color} />
+      <span className="text-muted flex justify-between gap-3 text-xs">
+        <span>{percent} harcandı</span>
+        <span className={cn(left < 0 && "text-text font-medium")}>
+          {left < 0
+            ? `${formatMoney(fromKurus(-left))} aşıldı`
+            : left === 0
+              ? "Limit doldu"
+              : `${formatMoney(fromKurus(left))} kaldı`}
+        </span>
+      </span>
+    </span>
   );
 }
